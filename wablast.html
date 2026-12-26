@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WA BLAST - Notifikasi WhatsApp Gateway Otomatis | MOKOKAWA 2.1</title>
+  <title>WA BLAST - Notifikasi WhatsApp Gateway Otomatis | MOKOKAWA 2.2</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons CDN -->
@@ -57,7 +57,7 @@
   <div id="waBlastRoot" class="max-w-7xl mx-auto space-y-4">
 
     <!-- =====================================================================
-         HEADER BANNER WA BLAST (Gaya SMART-UP selaras MOKOKAWA 2.1)
+         HEADER BANNER WA BLAST (Gaya SMART-UP selaras MOKOKAWA 2.2)
          ===================================================================== -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="bg-gradient-to-r from-[#0d7a5f] via-[#0b6b53] to-[#085542] px-5 py-4 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -724,7 +724,7 @@
                 <div>
                   <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Pesan Uji Coba</label>
                   <textarea id="inpTestWaMessage" rows="4"
-                    class="w-full p-3 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 focus:border-emerald-600 outline-none">Tes koneksi WhatsApp Gateway dari Aplikasi MOKOKAWA 2.1 KPPN Luwuk (053). Jika pesan ini masuk, konfigurasi API berhasil!</textarea>
+                    class="w-full p-3 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 focus:border-emerald-600 outline-none">Tes koneksi WhatsApp Gateway dari Aplikasi MOKOKAWA KPPN Luwuk (053). Jika pesan ini masuk, konfigurasi API berhasil!</textarea>
                 </div>
               </div>
 
@@ -802,9 +802,9 @@
     const IS_PROD_HOST = IS_GAS_ENV || window.location.hostname.includes('vercel.app') || window.location.hostname.includes('kppn.online');
 
     const DEFAULT_TEMPLATES = {
-      OVERSPENDING: "Yth. Bapak/Ibu *{NAMA_OPERATOR}*\nOperator / Pengelola Keuangan Satker *{KODE_SATKER} - {NAMA_SATKER}*\n\n⚠️ *PERINGATAN DINI OVERSPENDING RPD > 5% (MOKOKAWA 2.1 - KPPN LUWUK)*\nMenginformasikan bahwa berdasarkan data MOKOKAWA update *{TGL_UPDATE}*, terdapat realisasi penyerapan belanja bulan *{PERIODE}* yang telah melampaui Rencana Penarikan Dana (RPD) di atas batas toleransi 5%:\n\n{DETAIL_OVERSPENDING}\n\n- Skor IKPA Deviasi s.d. Bulan Ini : *{NILAI_IKPA}*\n\nMohon agar melakukan asesmen terhadap rencana pengajuan SPM berikutnya. Tagihan non-prioritas disarankan dijadwalkan pada awal bulan berikutnya guna menjaga capaian IKPA Deviasi Halaman III DIPA tetap optimal.\n\nCek detail secara mandiri melalui:\n🔗 {LINK_MOKOKAWA}\n\n_Pesan otomatis sistem Early Warning MOKOKAWA 2.1 KPPN Luwuk (053)._",
-      DEVIASI_100JT: "Yth. Bapak/Ibu *{NAMA_OPERATOR}*\nOperator / Pengelola Keuangan Satker *{KODE_SATKER} - {NAMA_SATKER}*\n\n📢 *PENGINGAT AKSELERASI PENYERAPAN - DEVIASI > Rp100 JUTA ({JADWAL_REMINDER})*\nMemasuki 10 hari terakhir bulan *{PERIODE}*, berdasarkan data MOKOKAWA update *{TGL_UPDATE}*, masih terdapat selisih kurang serap (Rencana - Penyerapan > Rp100.000.000) pada satuan kerja Anda:\n\n{DETAIL_DEVIASI_100JT}\n\n- Skor IKPA Deviasi s.d. Bulan Ini : *{NILAI_IKPA}*\n\nMohon segera mempercepat penyelesaian tagihan dan pengajuan SPM atas kegiatan yang telah memenuhi syarat administratif sebelum batas akhir bulan berjalan agar deviasi RPD terjaga di bawah 5%.\n\nCek detail secara mandiri melalui:\n🔗 {LINK_MOKOKAWA}\n\n_Pesan otomatis sistem Early Warning MOKOKAWA 2.1 KPPN Luwuk (053)._",
-      RINGKASAN_RPD: "Yth. Bapak/Ibu *{NAMA_OPERATOR}*\nOperator / Pengelola Keuangan Satker *{KODE_SATKER} - {NAMA_SATKER}*\n\n📊 *RINGKASAN MONITORING DEVIASI RPD BULAN {PERIODE} ({JADWAL_REMINDER})*\nBerikut disampaikan ringkasan kesesuaian RPD Halaman III DIPA satuan kerja Anda per update data *{TGL_UPDATE}*:\n\n{RINCIAN_RPD_LENGKAP}\n\n- Estimasi Nilai IKPA Deviasi : *{NILAI_IKPA}*\n\nMohon selalu memantau kesesuaian RPD sebelum mengajukan SPM dan melampirkan cetakan Laporan Deviasi RPD dari aplikasi MOKOKAWA 2.1.\n\nAkses aplikasi di:\n🔗 {LINK_MOKOKAWA}\n\n_Pesan otomatis sistem Early Warning MOKOKAWA 2.1 KPPN Luwuk (053)._"
+      OVERSPENDING: "Yth. Bapak/Ibu *{NAMA_OPERATOR}*\nOperator / Pengelola Keuangan Satker *{KODE_SATKER} - {NAMA_SATKER}*\n\n⚠️ *PERINGATAN DINI OVERSPENDING RPD > 5% (MOKOKAWA - KPPN LUWUK)*\nMenginformasikan bahwa berdasarkan data MOKOKAWA update *{TGL_UPDATE}*, terdapat realisasi penyerapan belanja bulan *{PERIODE}* yang telah melampaui Rencana Penarikan Dana (RPD) di atas batas toleransi 5%:\n\n{DETAIL_OVERSPENDING}\n\n- Skor IKPA Deviasi s.d. Bulan Ini : *{NILAI_IKPA}*\n\nMohon agar melakukan asesmen terhadap rencana pengajuan SPM berikutnya. Tagihan non-prioritas disarankan dijadwalkan pada awal bulan berikutnya guna menjaga capaian IKPA Deviasi Halaman III DIPA tetap optimal.\n\nCek detail secara mandiri melalui:\n🔗 {LINK_MOKOKAWA}\n\n_Pesan otomatis sistem Early Warning MOKOKAWA KPPN Luwuk (053)._",
+      DEVIASI_100JT: "Yth. Bapak/Ibu *{NAMA_OPERATOR}*\nOperator / Pengelola Keuangan Satker *{KODE_SATKER} - {NAMA_SATKER}*\n\n📢 *PENGINGAT AKSELERASI PENYERAPAN - DEVIASI > Rp100 JUTA ({JADWAL_REMINDER})*\nMemasuki 10 hari terakhir bulan *{PERIODE}*, berdasarkan data MOKOKAWA update *{TGL_UPDATE}*, masih terdapat selisih kurang serap (Rencana - Penyerapan > Rp100.000.000) pada satuan kerja Anda:\n\n{DETAIL_DEVIASI_100JT}\n\n- Skor IKPA Deviasi s.d. Bulan Ini : *{NILAI_IKPA}*\n\nMohon segera mempercepat penyelesaian tagihan dan pengajuan SPM atas kegiatan yang telah memenuhi syarat administratif sebelum batas akhir bulan berjalan agar deviasi RPD terjaga di bawah 5%.\n\nCek detail secara mandiri melalui:\n🔗 {LINK_MOKOKAWA}\n\n_Pesan otomatis sistem Early Warning MOKOKAWA KPPN Luwuk (053)._",
+      RINGKASAN_RPD: "Yth. Bapak/Ibu *{NAMA_OPERATOR}*\nOperator / Pengelola Keuangan Satker *{KODE_SATKER} - {NAMA_SATKER}*\n\n📊 *RINGKASAN MONITORING DEVIASI RPD BULAN {PERIODE} ({JADWAL_REMINDER})*\nBerikut disampaikan ringkasan kesesuaian RPD Halaman III DIPA satuan kerja Anda per update data *{TGL_UPDATE}*:\n\n{RINCIAN_RPD_LENGKAP}\n\n- Estimasi Nilai IKPA Deviasi : *{NILAI_IKPA}*\n\nMohon selalu memantau kesesuaian RPD sebelum mengajukan SPM dan melampirkan cetakan Laporan Deviasi RPD dari aplikasi MOKOKAWA.\n\nAkses aplikasi di:\n🔗 {LINK_MOKOKAWA}\n\n_Pesan otomatis sistem Early Warning MOKOKAWA KPPN Luwuk (053)._"
     };
 
     const TEMPLATE_VARIABLES = [
@@ -1890,7 +1890,7 @@
       const cat = WA_STATE.activeTemplateCat;
       WA_STATE.templates[cat] = DEFAULT_TEMPLATES[cat];
       renderTemplateEditor();
-      showToast("Template dikembalikan ke format standar MOKOKAWA 2.1.", "info");
+      showToast("Template dikembalikan ke format standar MOKOKAWA 2.2.", "info");
     }
 
     function updateLivePreviewBubble(rawText) {
