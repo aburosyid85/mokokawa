@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MOKOKAWA v2.2 - Monitoring & Kontrol Penarikan Dana | KPPN Luwuk</title>
+  <title>MOKOKAWA 2.1 - Monitoring & Kontrol Penarikan Dana | KPPN Luwuk</title>
   <!-- Favicon Tab Browser Otomatis (PNG Canvas Generator - Anti Rusak Saat Copy-Paste & Kompatibel Semua Browser) -->
   <link id="dynamicFavicon" rel="icon" type="image/png" />
   <link id="dynamicShortcutIcon" rel="shortcut icon" type="image/png" />
@@ -205,7 +205,7 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="text-2xl font-black tracking-tight">MOKOKAWA <span class="text-amber-300">2.2</span></h1>
+              <h1 class="text-2xl font-black tracking-tight">MOKOKAWA <span class="text-amber-300">2.1</span></h1>
               <span id="loginConnectionBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/30">
                 Database Aktif
               </span>
@@ -289,7 +289,7 @@
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 sm:gap-2 flex-nowrap">
-                <span class="font-extrabold text-sm sm:text-lg tracking-tight text-slate-900 whitespace-nowrap">MOKOKAWA <span class="text-blue-600">2.2</span></span>
+                <span class="font-extrabold text-sm sm:text-lg tracking-tight text-slate-900 whitespace-nowrap">MOKOKAWA <span class="text-blue-600">2.1</span></span>
                 <span id="activeRoleBadge" class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200 whitespace-nowrap shrink-0">
                   LEVEL KPPN
                 </span>
@@ -585,7 +585,7 @@
             <!-- Print Validation Footer Timestamp (HANYA MUNCUL SAAT CETAK PDF/KERTAS) -->
             <div class="print-only-flex pt-2 border-t border-dashed border-slate-300 flex-col sm:flex-row items-start sm:items-center justify-between text-[10px] text-slate-600 gap-1">
               <div>
-                Dokumen Resmi Validasi Pengajuan SPM — Dicetak dari Sistem <strong>MOKOKAWA v2.2 KPPN Luwuk (053)</strong>
+                Dokumen Resmi Validasi Pengajuan SPM — Dicetak dari Sistem <strong>MOKOKAWA 2.1 KPPN Luwuk (053)</strong>
               </div>
               <div>
                 Timestamp Cetak: <strong id="rpdPrintTimestampFooter" class="text-slate-900 font-bold">-</strong>
@@ -1559,10 +1559,10 @@
     <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
       <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
         <div>
-          <strong>MOKOKAWA v2.2 Web App</strong> • KPPN Luwuk (053)
+          <strong>MOKOKAWA 2.1 Web App</strong> • KPPN Luwuk (053)
         </div>
         <div>
-          ©aboo.aisha | v2.2.0 build 261226
+          ©aboo.aisha | v2.1.2 build 181126
         </div>
       </div>
     </footer>
@@ -1570,8 +1570,8 @@
   </div><!-- END OF MAIN APP SHELL -->
 
   <!-- TOAST NOTIFICATION BOX -->
-  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 text-xs font-semibold no-print">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 max-w-md bg-[#0f172a] text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center gap-3 text-xs font-bold no-print">
+    <span id="toastIconWrap" class="w-5 h-5 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 font-black text-[11px]">✓</span>
     <span id="toastMessage">Notifikasi</span>
   </div>
 
@@ -1608,7 +1608,7 @@ function doGet(e) {
 
   // Fallback jika dibuka langsung dari link Web App Google Apps Script
   return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('MOKOKAWA 2.2 - KPPN Luwuk')
+    .setTitle('MOKOKAWA 2.1 - KPPN Luwuk')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
@@ -2248,16 +2248,29 @@ function prosesSaatFormDiSubmit(e) {
       });
     }
 
-    function showToast(msg) {
+    function showToast(msg, type = 'success') {
       const box = document.getElementById('toastBox');
       const txt = document.getElementById('toastMessage');
+      const iconWrap = document.getElementById('toastIconWrap');
       if (!box || !txt) return;
       txt.textContent = msg;
+      if (iconWrap) {
+        if (type === 'error') {
+          iconWrap.className = 'w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 font-black text-[11px]';
+          iconWrap.textContent = '✕';
+        } else if (type === 'info') {
+          iconWrap.className = 'w-5 h-5 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shrink-0 font-black text-[11px]';
+          iconWrap.textContent = 'i';
+        } else {
+          iconWrap.className = 'w-5 h-5 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 font-black text-[11px]';
+          iconWrap.textContent = '✓';
+        }
+      }
       box.classList.remove('hidden');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         box.classList.add('hidden');
-      }, 3600);
+      }, 4200);
     }
 
     function openModal(id) {
@@ -3808,6 +3821,8 @@ function prosesSaatFormDiSubmit(e) {
       } else if (data.type === 'MOKOKAWA_WABLAST_RESIZE' && data.height) {
         const iframe = document.getElementById('iframeWaBlast');
         if (iframe) iframe.style.height = Math.max(760, Number(data.height)) + 'px';
+      } else if (data.type === 'MOKOKAWA_WABLAST_TOAST' && data.message) {
+        showToast(data.message, data.toastType || 'success');
       }
     });
 
