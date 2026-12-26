@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WA BLAST - Notifikasi WhatsApp Gateway Otomatis | MOKOKAWA v2.2</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- SheetJS CDN untuk Impor & Download Template Excel (.xlsx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: transparent;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+    .standalone-bg {
+      background-color: #f1f5f9;
+      padding: 16px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Gaya gelembung pesan preview WhatsApp autentik */
+    .wa-chat-bg {
+      background-color: #efeae2;
+      background-image: radial-gradient(#d8d2c7 0.75px, transparent 0.75px);
+      background-size: 14px 14px;
+    }
+    .wa-bubble {
+      background-color: #d9fdd3;
+      border: 1px solid #bbf7d0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <div id="waBlastRoot" class="max-w-7xl mx-auto space-y-4">
+
+    <!-- =====================================================================
+         BANNER HEADER UTAMA WA BLAST (KONSEP SMART-UP EMERALD/TEAL)
+         ===================================================================== -->
+    <div class="bg-gradient-to-r from-[#0b6b53] via-[#0d7a5f] to-[#0f766e] rounded-2xl p-4 sm:px-6 sm:py-4 text-white shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="w-7 h-7 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+            <i data-lucide="message-circle" class="w-4 h-4 text-emerald-200"></i>
+          </div>
+          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight uppercase">Notifikasi WhatsApp Gateway Otomatis</h1>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 uppercase tracking-wide">
+            Khusus Level KPPN
+          </span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-emerald-100 font-medium">
+          Pengiriman Early Warning Otomatis Overspending &gt;5%, Deviasi Belanja &gt;Rp100Jt (10 Hari Terakhir), &amp; Ringkasan RPD Bulanan (Zona Waktu WITA / Asia/Makassar)
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div id="pillTriggerStatus" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-950/40 border border-emerald-300/35 text-emerald-100">
+          <span id="dotTriggerStatus" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="txtTriggerStatus">Trigger Harian Aktif (08:00 WITA)</span>
+        </div>
+        <button type="button" onclick="loadWaBlastState(true)" id="btnRefreshWaBlast"
+          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/30 text-white transition active:scale-95">
+          <i id="iconRefreshWaBlast" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Segarkan</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SUBMENU NAVIGASI (6 SUBMENU WA BLAST)
+         ===================================================================== -->
+    <div class="bg-white rounded-2xl p-2 border border-slate-200 shadow-sm">
+      <div class="flex flex-nowrap lg:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar" id="waSubmenuBar">
+        <button type="button" onclick="switchWaSubmenu('dashboard')" data-sub="dashboard"
+          class="wa-sub-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+          <i data-lucide="gauge" class="w-3.5 h-3.5"></i> <span>1. Dashboard</span>
+        </button>
+        <button type="button" onclick="switchWaSubmenu('kontak')" data-sub="kontak"
+          class="wa-sub-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+          <i data-lucide="contact" class="w-3.5 h-3.5"></i> <span>2. Database Kontak</span>
+        </button>
+        <button type="button" onclick="switchWaSubmenu('jadwal')" data-sub="jadwal"
+          class="wa-sub-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+          <i data-lucide="clock-4" class="w-3.5 h-3.5"></i> <span>3. Jadwal Reminder</span>
+        </button>
+        <button type="button" onclick="switchWaSubmenu('template')" data-sub="template"
+          class="wa-sub-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i> <span>4. Template Pesan</span>
+        </button>
+        <button type="button" onclick="switchWaSubmenu('riwayat')" data-sub="riwayat"
+          class="wa-sub-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+          <i data-lucide="history" class="w-3.5 h-3.5"></i> <span>5. Riwayat Pengiriman</span>
+        </button>
+        <button type="button" onclick="switchWaSubmenu('gateway')" data-sub="gateway"
+          class="wa-sub-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> <span>6. Pengaturan Gateway</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SUBMENU 1: DASHBOARD NOTIFIKASI
+         ===================================================================== -->
+    <section id="sub_dashboard" class="wa-sub-view space-y-4">
+      <!-- 4 Kartu KPI Ringkasan -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pesan Berhasil</div>
+            <div id="kpiBerhasil" class="text-2xl font-black text-emerald-700 leading-tight mt-0.5">0</div>
+            <div class="text-[11px] text-slate-500 truncate">Terkirim ke Operator Satker</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+            <i data-lucide="x-circle" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pesan Gagal</div>
+            <div id="kpiGagal" class="text-2xl font-black text-rose-600 leading-tight mt-0.5">0</div>
+            <div class="text-[11px] text-slate-500 truncate">Perlu Kirim Ulang</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="hourglass" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Menunggu Pengiriman</div>
+            <div id="kpiMenunggu" class="text-2xl font-black text-amber-600 leading-tight mt-0.5">0</div>
+            <div class="text-[11px] text-slate-500 truncate">Antrean EWS Hari Ini</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Kontak Aktif &amp; Opt-In</div>
+            <div id="kpiKontakAktif" class="text-2xl font-black text-blue-700 leading-tight mt-0.5">0</div>
+            <div id="kpiKontakTotal" class="text-[11px] text-slate-500 truncate">Dari 0 Total Kontak</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar Eksekusi Pengecekan & Pengiriman Otomatis Hari Ini -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase tracking-wide">
+              Eksekusi Pengecekan &amp; Pengiriman Otomatis Hari Ini
+            </h2>
+            <span id="dashGatewayBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Gateway: FONNTE (Token Terhubung)
+            </span>
+          </div>
+          <p id="dashScheduleSummary" class="text-xs text-slate-600">
+            Jadwal Aktif: H-15, H-10, H-5, H-2 • Kategori: Overspending &gt;5%, Deviasi &gt;100Jt (10 Hari Terakhir), Ringkasan RPD • Jam Kirim: 08:00 WITA
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="btnRunBlastNow" onclick="confirmRunBlastNow()"
+            class="px-5 py-2.5 rounded-xl bg-[#0d7a5f] hover:bg-[#0b664f] active:scale-[0.99] text-white font-extrabold text-xs shadow-md shadow-emerald-700/20 flex items-center gap-2 transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Cek &amp; Kirim Antrean Hari Ini</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabel Daftar Antrean EWS Hari Ini (Header Kuning Amber Identik SMART-UP) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="list-checks" class="w-4 h-4 text-amber-600"></i>
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase">
+              Daftar Antrean Notifikasi Early Warning Deviasi RPD Hari Ini
+            </h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="filterQueueKategori" onchange="renderDashboardView()"
+              class="text-xs font-bold bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 outline-none cursor-pointer">
+              <option value="ALL">Semua Kategori EWS</option>
+              <option value="OVERSPENDING">Overspending &gt; 5%</option>
+              <option value="DEVIASI_100JT">Deviasi &gt; Rp100 Juta</option>
+              <option value="RINGKASAN_RPD">Ringkasan RPD Bulanan</option>
+            </select>
+            <span class="text-[11px] font-semibold text-slate-500">
+              Tanggal WITA: <strong id="dashServerTimeWita" class="text-slate-800">-</strong>
+            </span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-[#fcd34d] text-slate-900 font-extrabold uppercase text-[11px] border-b border-amber-400">
+                <th class="py-3 px-3 w-10 text-center">No</th>
+                <th class="py-3 px-3 w-24">Kode</th>
+                <th class="py-3 px-3">Nama Satker</th>
+                <th class="py-3 px-3">Operator &amp; No. WA</th>
+                <th class="py-3 px-3">Kategori EWS</th>
+                <th class="py-3 px-3">Detail Temuan</th>
+                <th class="py-3 px-3 text-center">Jadwal</th>
+                <th class="py-3 px-3 text-center">Status Antrean</th>
+                <th class="py-3 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyQueueToday" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SUBMENU 2: DATABASE KONTAK OPERATOR SATKER
+         ===================================================================== -->
+    <section id="sub_kontak" class="wa-sub-view hidden space-y-4">
+      <!-- Form Tambah / Edit Kontak -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4 text-blue-600"></i>
+            <h2 id="formKontakTitle" class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase">
+              Tambah Kontak WhatsApp Operator Satker
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="downloadContactExcelTemplate()"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-blue-600"></i>
+              <span>Template Excel</span>
+            </button>
+            <input type="file" id="inputImportExcelKontak" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportContactsExcel(this.files[0])" />
+            <button type="button" onclick="document.getElementById('inputImportExcelKontak').click()"
+              class="px-3.5 py-1.5 rounded-xl bg-[#0d7a5f] hover:bg-[#0b664f] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              <span>Impor Excel Kontak</span>
+            </button>
+          </div>
+        </div>
+
+        <input type="hidden" id="inpKontakEditId" value="" />
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-4">
+            <label class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">Satuan Kerja *</label>
+            <select id="inpKontakSatker"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none">
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">Nama Operator / PPK *</label>
+            <input id="inpKontakNama" type="text" placeholder="Nama lengkap operator"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">No. WhatsApp *</label>
+            <input id="inpKontakWa" type="text" placeholder="081234567890"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none" />
+          </div>
+          <div class="md:col-span-1">
+            <label class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">Status</label>
+            <select id="inpKontakStatus"
+              class="w-full px-2 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none">
+              <option value="AKTIF">AKTIF</option>
+              <option value="NONAKTIF">NONAKTIF</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">Persetujuan (Opt-In)</label>
+            <select id="inpKontakOptIn"
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none">
+              <option value="YA">Disetujui (YA)</option>
+              <option value="TIDAK">Belum (TIDAK)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <p class="text-[11px] text-slate-500">
+            Pesan otomatis hanya dikirim kepada kontak berstatus <strong class="text-slate-800">AKTIF</strong> dengan Persetujuan (Opt-In) = <strong class="text-slate-800">YA</strong>.
+          </p>
+          <div class="flex items-center gap-2 self-end sm:self-center">
+            <button type="button" id="btnCancelEditKontak" onclick="resetContactForm()"
+              class="hidden px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">
+              Batal Edit
+            </button>
+            <button type="button" onclick="saveContactHandler()"
+              class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-sm flex items-center gap-1.5 transition">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span id="btnSaveKontakLabel">Simpan Kontak</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Tabel Daftar Kontak (Header Biru Identik SMART-UP) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-700">Filter Kontak:</span>
+            <select id="filterKontakStatus" onchange="renderContactsTable()"
+              class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none cursor-pointer">
+              <option value="ALL">Semua Kontak</option>
+              <option value="ELIGIBLE">Aktif &amp; Opt-In (YA)</option>
+              <option value="INACTIVE">Nonaktif / Belum Opt-In</option>
+            </select>
+          </div>
+          <div class="relative flex items-center w-full sm:w-72">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none"></i>
+            <input id="searchKontakInput" type="text" placeholder="Cari kode, nama satker, operator, no WA..." oninput="renderContactsTable()"
+              class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white focus:border-blue-600 outline-none" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-[#60a5fa] text-slate-950 font-extrabold uppercase text-[11px]">
+                <th class="py-3 px-3 w-10 text-center">No</th>
+                <th class="py-3 px-3 w-24">Kode</th>
+                <th class="py-3 px-3">Nama Satker</th>
+                <th class="py-3 px-3">Nama Operator</th>
+                <th class="py-3 px-3">No. WhatsApp</th>
+                <th class="py-3 px-3 text-center">Status</th>
+                <th class="py-3 px-3 text-center">Opt-In</th>
+                <th class="py-3 px-3 text-center w-32">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyKontak" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SUBMENU 3: JADWAL REMINDER & KATEGORI EWS OTOMATIS
+         ===================================================================== -->
+    <section id="sub_jadwal" class="wa-sub-view hidden space-y-4">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-6">
+        <!-- Title Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-600"></i>
+              <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase">
+                Pengaturan Jadwal Reminder &amp; Trigger Otomatis Harian
+              </h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Sistem secara otomatis memeriksa deviasi RPD seluruh Satker setiap hari pada jam WITA yang ditentukan melalui Google Apps Script Trigger.
+            </p>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-800 border border-amber-300 self-start sm:self-center shrink-0">
+            Zona Waktu: Asia/Makassar (WITA)
+          </span>
+        </div>
+
+        <!-- Pilih Hari Kerja Pengiriman Reminder -->
+        <div class="space-y-2.5">
+          <div class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
+            1. Pilih Jadwal Hari Kerja Pengiriman Pengingat (Sebelum Akhir Bulan Berjalan):
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <label class="flex items-start gap-2.5 p-3.5 rounded-xl border-2 border-slate-200 hover:border-emerald-400 cursor-pointer transition bg-slate-50/50 has-[:checked]:bg-emerald-50/70 has-[:checked]:border-emerald-600">
+              <input type="checkbox" id="chkJadwalH15" value="H-15" class="mt-0.5 w-4 h-4 accent-emerald-700 rounded" />
+              <div>
+                <div class="text-xs font-black text-slate-900">H-15 Hari Kerja</div>
+                <div class="text-[11px] text-slate-500">Ringkasan RPD Pertengahan Bulan</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3.5 rounded-xl border-2 border-slate-200 hover:border-emerald-400 cursor-pointer transition bg-slate-50/50 has-[:checked]:bg-emerald-50/70 has-[:checked]:border-emerald-600">
+              <input type="checkbox" id="chkJadwalH10" value="H-10" class="mt-0.5 w-4 h-4 accent-emerald-700 rounded" />
+              <div>
+                <div class="text-xs font-black text-slate-900">H-10 Hari Kerja</div>
+                <div class="text-[11px] text-slate-500">Mulai EWS Deviasi &gt;100Jt &amp; RPD</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3.5 rounded-xl border-2 border-slate-200 hover:border-emerald-400 cursor-pointer transition bg-slate-50/50 has-[:checked]:bg-emerald-50/70 has-[:checked]:border-emerald-600">
+              <input type="checkbox" id="chkJadwalH5" value="H-5" class="mt-0.5 w-4 h-4 accent-emerald-700 rounded" />
+              <div>
+                <div class="text-xs font-black text-slate-900">H-5 Hari Kerja</div>
+                <div class="text-[11px] text-slate-500">Akselerasi Penyerapan Akhir Bulan</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3.5 rounded-xl border-2 border-slate-200 hover:border-rose-400 cursor-pointer transition bg-slate-50/50 has-[:checked]:bg-rose-50/70 has-[:checked]:border-rose-600">
+              <input type="checkbox" id="chkJadwalH2" value="H-2" class="mt-0.5 w-4 h-4 accent-rose-600 rounded" />
+              <div>
+                <div class="text-xs font-black text-rose-700">H-2 Hari Kerja</div>
+                <div class="text-[11px] text-rose-600">Peringatan Kritis Tutup Bulan</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Pilih Kategori Early Warning yang Diaktifkan -->
+        <div class="space-y-2.5">
+          <div class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
+            2. Kategori Notifikasi Early Warning MOKOKAWA yang Diaktifkan:
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-rose-200 bg-rose-50/40 cursor-pointer">
+              <input type="checkbox" id="chkCatOverspending" class="mt-0.5 w-4 h-4 accent-rose-600 rounded" checked />
+              <div>
+                <div class="text-xs font-extrabold text-rose-900">Overspending Belanja &gt; 5%</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">
+                  Kirim segera saat terdeteksi <strong>Penyerapan &gt; Rencana</strong> dan <strong>% Deviasi &gt; 5%</strong> pada Belanja 51, 52, 53, atau 57 (berjalan harian, anti-duplikasi).
+                </div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-amber-200 bg-amber-50/40 cursor-pointer">
+              <input type="checkbox" id="chkCatDev100Jt" class="mt-0.5 w-4 h-4 accent-amber-600 rounded" checked />
+              <div>
+                <div class="text-xs font-extrabold text-amber-900">Deviasi Kurang Serap &gt; Rp100 Juta</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">
+                  Aktif pada <strong>10 hari terakhir bulan berjalan</strong> untuk Satker dengan <strong>Rencana &minus; Penyerapan &gt; Rp100.000.000</strong>.
+                </div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-blue-200 bg-blue-50/40 cursor-pointer">
+              <input type="checkbox" id="chkCatRingkasanRpd" class="mt-0.5 w-4 h-4 accent-blue-600 rounded" checked />
+              <div>
+                <div class="text-xs font-extrabold text-blue-900">Ringkasan Deviasi RPD Bulanan</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">
+                  Mengirimkan ringkasan Rencana, Penyerapan, Deviasi &amp; Skor IKPA pada jadwal pertengahan dan akhir bulan (H-15, H-10, H-5, H-2).
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3 Kotak Pengaturan Bawah (Jam Kirim, Status Trigger, Hari Libur) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+            <label class="block text-[11px] font-extrabold text-slate-700 uppercase">Jam Pengiriman Harian (WITA)</label>
+            <select id="inpJamKirimWita"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-900 outline-none cursor-pointer">
+              <option value="7">07:00 - 08:00 WITA</option>
+              <option value="8" selected>08:00 - 09:00 WITA</option>
+              <option value="9">09:00 - 10:00 WITA</option>
+              <option value="10">10:00 - 11:00 WITA</option>
+              <option value="13">13:00 - 14:00 WITA</option>
+              <option value="15">15:00 - 16:00 WITA</option>
+            </select>
+            <p class="text-[11px] text-slate-500">Trigger harian Google Apps Script akan berjalan pada rentang jam WITA ini.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+            <div class="text-[11px] font-extrabold text-slate-700 uppercase">Status Pengiriman Otomatis</div>
+            <label class="flex items-center gap-2 cursor-pointer pt-1">
+              <input type="checkbox" id="chkTriggerAktif" class="w-4 h-4 accent-emerald-700 rounded" checked />
+              <span class="text-xs font-extrabold text-slate-800">Aktifkan Trigger Otomatis Harian</span>
+            </label>
+            <p class="text-[11px] text-slate-500">Jika dinonaktifkan, trigger harian di Google Apps Script akan dihapus sementara.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+            <div class="text-[11px] font-extrabold text-slate-700 uppercase">Kebijakan Hari Libur &amp; Akhir Pekan</div>
+            <label class="flex items-center gap-2 cursor-pointer pt-1">
+              <input type="checkbox" id="chkLewatiLibur" class="w-4 h-4 accent-amber-600 rounded" checked />
+              <span class="text-xs font-extrabold text-slate-800">Lewati Sabtu, Minggu &amp; Tanggal Merah</span>
+            </label>
+            <input id="inpDaftarLibur" type="text" placeholder="Tanggal merah (YYYY-MM-DD, pisah koma)"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-mono text-slate-700 outline-none" />
+          </div>
+        </div>
+
+        <!-- Bar Bawah Anti-Duplikasi & Tombol Simpan -->
+        <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs text-slate-600">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+            <span><strong>Anti-Duplikasi Aktif:</strong> Sistem mencegah pengiriman ganda untuk Satker, periode bulan, kategori EWS, dan jadwal H-X yang sama.</span>
+          </div>
+          <button type="button" id="btnSaveJadwal" onclick="saveScheduleHandler()"
+            class="px-5 py-2.5 rounded-xl bg-[#0d7a5f] hover:bg-[#0b664f] text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 transition shrink-0">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan Jadwal &amp; Pasang Trigger</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SUBMENU 4: TEMPLATE PESAN (3 KATEGORI + LIVE WHATSAPP PREVIEW)
+         ===================================================================== -->
+    <section id="sub_template" class="wa-sub-view hidden space-y-4">
+      <!-- Pilihan Kategori Template -->
+      <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex flex-wrap items-center gap-2">
+        <span class="text-xs font-extrabold text-slate-600 px-2 uppercase">Pilih Kategori Template:</span>
+        <button type="button" onclick="selectTemplateCategory('OVERSPENDING')" data-tplcat="OVERSPENDING"
+          class="tpl-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition">
+          1. Overspending &gt; 5%
+        </button>
+        <button type="button" onclick="selectTemplateCategory('DEVIASI_100JT')" data-tplcat="DEVIASI_100JT"
+          class="tpl-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition">
+          2. Deviasi &gt; Rp100 Juta (10 Hari Terakhir)
+        </button>
+        <button type="button" onclick="selectTemplateCategory('RINGKASAN_RPD')" data-tplcat="RINGKASAN_RPD"
+          class="tpl-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition">
+          3. Ringkasan Deviasi RPD Bulanan
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Kolom Kiri: Editor Template & Variabel Otomatis -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="pen-line" class="w-4 h-4 text-purple-600"></i>
+              <h2 id="lblEditorTemplateTitle" class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase">
+                Editor Format Template Pesan Overspending (&gt; 5%)
+              </h2>
+            </div>
+            <button type="button" onclick="resetCurrentTemplateDefault()"
+              class="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset Default</span>
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+              Klik untuk menyisipkan variabel otomatis pada posisi kursor:
+            </div>
+            <div id="templateVariableChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <textarea id="txtTemplateEditor" rows="13" oninput="renderWhatsappLivePreview()"
+            class="w-full p-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none font-mono text-xs text-slate-800 leading-relaxed"></textarea>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-slate-500">Gunakan <code>*teks*</code> untuk cetak tebal dan <code>_teks_</code> untuk miring di WhatsApp.</span>
+            <button type="button" onclick="saveTemplatesHandler()"
+              class="px-5 py-2.5 rounded-xl bg-[#0d7a5f] hover:bg-[#0b664f] text-white font-extrabold text-xs shadow-sm flex items-center gap-2 transition shrink-0">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Simpan Semua Template</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Live Preview Tampilan WhatsApp -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase">Preview Tampilan WhatsApp</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+              Simulasi Live
+            </span>
+          </div>
+
+          <div class="wa-chat-bg rounded-2xl p-4 flex-1 border border-slate-200 overflow-y-auto min-h-[340px]">
+            <div class="wa-bubble rounded-2xl rounded-tl-none p-3.5 text-xs text-slate-900 leading-relaxed whitespace-pre-wrap break-words" id="waLivePreviewBubble"></div>
+            <div class="text-right text-[10px] text-slate-500 mt-1.5 font-medium">08:00 WITA ✓✓</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SUBMENU 5: RIWAYAT PENGIRIMAN & PENANGANAN PESAN GAGAL
+         ===================================================================== -->
+    <section id="sub_riwayat" class="wa-sub-view hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-700">Status Pengiriman:</span>
+              <select id="filterLogStatus" onchange="renderLogsTable()"
+                class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none cursor-pointer">
+                <option value="ALL">Semua Status</option>
+                <option value="BERHASIL">BERHASIL</option>
+                <option value="GAGAL">GAGAL</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-700">Kategori:</span>
+              <select id="filterLogKategori" onchange="renderLogsTable()"
+                class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none cursor-pointer">
+                <option value="ALL">Semua Kategori</option>
+                <option value="OVERSPENDING">Overspending &gt; 5%</option>
+                <option value="DEVIASI_100JT">Deviasi &gt; 100Jt</option>
+                <option value="RINGKASAN_RPD">Ringkasan RPD</option>
+                <option value="TES">Uji Coba Gateway</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="relative flex items-center w-full lg:w-72">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none"></i>
+            <input id="searchLogInput" type="text" placeholder="Cari kode satker / nama / nomor WA..." oninput="renderLogsTable()"
+              class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-emerald-100 text-slate-900 font-extrabold uppercase text-[11px] border-b border-emerald-200">
+                <th class="py-3 px-3.5 whitespace-nowrap">Waktu (WITA)</th>
+                <th class="py-3 px-3.5">Satker</th>
+                <th class="py-3 px-3.5">Tujuan WA</th>
+                <th class="py-3 px-3.5 text-center">Kategori &amp; Jadwal</th>
+                <th class="py-3 px-3.5 text-center">Status</th>
+                <th class="py-3 px-3.5">Respon Gateway</th>
+                <th class="py-3 px-3.5 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyLogs" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SUBMENU 6: PENGATURAN GATEWAY & UJI KONEKSI
+         ===================================================================== -->
+    <section id="sub_gateway" class="wa-sub-view hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Konfigurasi Koneksi API -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="plug" class="w-4 h-4 text-rose-600"></i>
+              <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase">
+                Konfigurasi Koneksi API WhatsApp Gateway
+              </h2>
+            </div>
+            <span id="badgeGatewayTokenStatus" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Belum Dikonfigurasi
+            </span>
+          </div>
+
+          <div class="space-y-3.5">
+            <div>
+              <label class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">Provider WhatsApp Gateway</label>
+              <select id="inpGatewayProvider" onchange="onProviderPresetChange(this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-emerald-500 bg-white text-xs font-extrabold text-slate-900 outline-none cursor-pointer">
+                <option value="FONNTE">Fonnte (https://api.fonnte.com/send)</option>
+                <option value="WABLAS">Wablas (https://solo.wablas.com/api/send-message)</option>
+                <option value="CUSTOM">Custom Webhook / Gateway Lainnya</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">Endpoint API URL *</label>
+              <input id="inpGatewayUrl" type="url" value="https://api.fonnte.com/send"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 text-xs font-mono font-semibold text-slate-800 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">
+                API Token / Authorization Key <span class="text-slate-400 font-medium normal-case">(Disimpan aman di Backend ScriptProperties)</span>
+              </label>
+              <input id="inpGatewayToken" type="password" autocomplete="new-password"
+                placeholder="Masukkan API Token baru (kosongkan jika tidak ingin mengubah token)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 text-xs font-mono text-slate-800 outline-none" />
+              <p id="txtGatewayTokenHint" class="text-[11px] text-emerald-700 font-medium mt-1.5 flex items-center gap-1">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                <span>API Token tidak pernah disimpan atau diekspos di sisi frontend.</span>
+              </p>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button type="button" onclick="saveGatewayHandler()"
+                class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-md flex items-center gap-2 transition">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                <span>Simpan Konfigurasi Gateway</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Uji Koneksi & Tes Kirim Pesan WA -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="flask-conical" class="w-4 h-4 text-emerald-600"></i>
+              <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase">
+                Uji Koneksi &amp; Tes Kirim Pesan WA
+              </h2>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              Pastikan Gateway aktif sebelum menjalankan pengiriman otomatis ke Operator Satker.
+            </p>
+          </div>
+
+          <div class="space-y-3.5">
+            <div>
+              <label class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">Nomor WA Uji Coba (Admin KPPN)</label>
+              <input id="inpTestWaNumber" type="text" placeholder="081234567890"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold text-slate-800 focus:border-emerald-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">Pesan Uji Coba</label>
+              <textarea id="inpTestWaMessage" rows="4"
+                class="w-full p-3 rounded-xl border border-slate-300 text-xs text-slate-800 focus:border-emerald-600 outline-none leading-relaxed">Tes koneksi WhatsApp Gateway dari Aplikasi MOKOKAWA v2.2 KPPN Luwuk (053). Jika pesan ini masuk, konfigurasi API berhasil!</textarea>
+            </div>
+
+            <button type="button" id="btnSendTestWa" onclick="sendTestWaHandler()"
+              class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-white font-extrabold text-xs shadow-md shadow-emerald-500/25 flex items-center justify-center gap-2 transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>Kirim Pesan Uji Coba Sekarang</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODAL KONFIRMASI (PENGGANTI confirm() / alert()) -->
+  <div id="waConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="waConfirmTitle" class="text-sm font-extrabold">Konfirmasi Tindakan</h3>
+        <button type="button" onclick="closeConfirmModal()" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="waConfirmBody" class="p-5 text-xs text-slate-700 leading-relaxed whitespace-pre-wrap"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="closeConfirmModal()"
+          class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">
+          Batal
+        </button>
+        <button type="button" id="waConfirmProceedBtn"
+          class="px-4 py-2 rounded-xl bg-[#0d7a5f] hover:bg-[#0b664f] text-white font-extrabold text-xs transition">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="waToastBox" class="hidden fixed bottom-4 right-4 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2.5 text-xs font-semibold">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="waToastMsg">Notifikasi</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI KONEKSI BACKEND (SESUAI ARSITEKTUR EXISTING MOKOKAWA 2.1)
+    // =========================================================================
+    let GAS_API_URL = "https://script.google.com/macros/s/AKfycbzYrwr0S2Nr_XAVzOJB5Bg7kDyqy6UyI13PgVL_Mfpqq6NwXMmodtoXOaTdEl8WwFy78A/exec";
+    const IS_IN_IFRAME = (window.self !== window.top);
+    const IS_GAS_ENV = (typeof google !== 'undefined' && Boolean(google.script && google.script.run));
+    const IS_PROD_HOST = IS_GAS_ENV || window.location.hostname.includes('vercel.app') || window.location.hostname.includes('kppn.online');
+
+    // Default Template Pesan MOKOKAWA (3 Kategori EWS)
+    const DEFAULT_TEMPLATES = {
+      OVERSPENDING:
+`Yth. Bapak/Ibu *{NAMA_OPERATOR}*
+Operator / Pengelola Keuangan Satker *{KODE_SATKER} - {NAMA_SATKER}*
+
+⚠️ *PERINGATAN DINI OVERSPENDING RPD > 5% (MOKOKAWA v2.2 - KPPN LUWUK)*
+Menginformasikan bahwa berdasarkan data MOKOKAWA update *{TGL_UPDATE}*, terdapat realisasi penyerapan belanja bulan *{PERIODE}* yang telah melampaui Rencana Penarikan Dana (RPD) di atas batas toleransi 5%:
+
+{DETAIL_OVERSPENDING}
+
+- Skor IKPA Deviasi s.d. Bulan Ini : *{NILAI_IKPA}*
+
+Mohon agar melakukan asesmen terhadap rencana pengajuan SPM berikutnya. Tagihan non-prioritas disarankan dijadwalkan pada awal bulan berikutnya guna menjaga capaian IKPA Deviasi Halaman III DIPA tetap optimal.
+
+Cek detail secara mandiri melalui:
+🔗 {LINK_MOKOKAWA}
+
+_Pesan otomatis sistem Early Warning MOKOKAWA v2.2 KPPN Luwuk (053)._`,
+
+      DEVIASI_100JT:
+`Yth. Bapak/Ibu *{NAMA_OPERATOR}*
+Operator / Pengelola Keuangan Satker *{KODE_SATKER} - {NAMA_SATKER}*
+
+📢 *PENGINGAT AKSELERASI PENYERAPAN - DEVIASI > Rp100 JUTA ({JADWAL_REMINDER})*
+Memasuki 10 hari terakhir bulan *{PERIODE}*, berdasarkan data MOKOKAWA update *{TGL_UPDATE}*, masih terdapat selisih kurang serap (Rencana - Penyerapan > Rp100.000.000) pada satuan kerja Anda:
+
+{DETAIL_DEVIASI_100JT}
+
+- Skor IKPA Deviasi s.d. Bulan Ini : *{NILAI_IKPA}*
+
+Mohon segera mempercepat penyelesaian tagihan dan pengajuan SPM atas kegiatan yang telah memenuhi syarat administratif sebelum batas akhir bulan berjalan agar deviasi RPD terjaga di bawah 5%.
+
+Cek detail secara mandiri melalui:
+🔗 {LINK_MOKOKAWA}
+
+_Pesan otomatis sistem Early Warning MOKOKAWA v2.2 KPPN Luwuk (053)._`,
+
+      RINGKASAN_RPD:
+`Yth. Bapak/Ibu *{NAMA_OPERATOR}*
+Operator / Pengelola Keuangan Satker *{KODE_SATKER} - {NAMA_SATKER}*
+
+📊 *RINGKASAN MONITORING DEVIASI RPD BULAN {PERIODE} ({JADWAL_REMINDER})*
+Berikut disampaikan ringkasan kesesuaian RPD Halaman III DIPA satuan kerja Anda per update data *{TGL_UPDATE}*:
+
+{RINCIAN_RPD_LENGKAP}
+
+- Estimasi Nilai IKPA Deviasi : *{NILAI_IKPA}*
+
+Mohon selalu memantau kesesuaian RPD sebelum mengajukan SPM dan melampirkan cetakan Laporan Deviasi RPD dari aplikasi MOKOKAWA.
+
+Akses aplikasi di:
+🔗 {LINK_MOKOKAWA}
+
+_Pesan otomatis sistem Early Warning MOKOKAWA 2.2 KPPN Luwuk (053)._`
+    };
+
+    const TEMPLATE_VARIABLES = [
+      "{NAMA_OPERATOR}", "{KODE_SATKER}", "{NAMA_SATKER}", "{PERIODE}", "{TGL_UPDATE}",
+      "{NILAI_IKPA}", "{DETAIL_OVERSPENDING}", "{DETAIL_DEVIASI_100JT}",
+      "{RINCIAN_RPD_LENGKAP}", "{JADWAL_REMINDER}", "{LINK_MOKOKAWA}"
+    ];
+
+    const MONTH_LABELS = {
+      1: "Januari", 2: "Februari", 3: "Maret", 4: "April", 5: "Mei", 6: "Juni",
+      7: "Juli", 8: "Agustus", 9: "September", 10: "Oktober", 11: "November", 12: "Desember"
+    };
+
+    // State Lokal Modul WA BLAST
+    let WA_STATE = {
+      activeSubmenu: 'dashboard',
+      activeTemplateCat: 'OVERSPENDING',
+      serverTimeWita: '',
+      mokokawaContext: {
+        currentMonth: new Date().getMonth() + 1,
+        logUpdateFormatted: '-',
+        satkerList: [],
+        sheet1: [],
+        ikpaDeviasi: []
+      },
+      contacts: [],
+      schedule: {
+        days: ['H-15', 'H-10', 'H-5', 'H-2'],
+        categories: {
+          OVERSPENDING: true,
+          DEVIASI_100JT: true,
+          RINGKASAN_RPD: true
+        },
+        sendHourWita: 8,
+        triggerActive: true,
+        skipHolidays: true,
+        holidays: "2026-01-01, 2026-08-17, 2026-12-25"
+      },
+      templates: { ...DEFAULT_TEMPLATES },
+      gateway: {
+        provider: 'FONNTE',
+        endpointUrl: 'https://api.fonnte.com/send',
+        hasToken: false,
+        maskedToken: ''
+      },
+      queueToday: [],
+      logs: []
+    };
+
+    // =========================================================================
+    // HELPER FORMAT & NOTIFIKASI
+    // =========================================================================
+    function showToast(msg) {
+      const box = document.getElementById('waToastBox');
+      const el = document.getElementById('waToastMsg');
+      if (!box || !el) return;
+      el.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._waToastTimer);
+      window._waToastTimer = setTimeout(() => box.classList.add('hidden'), 3600);
+    }
+
+    function openConfirmModal(title, bodyText, onProceed) {
+      document.getElementById('waConfirmTitle').textContent = title;
+      document.getElementById('waConfirmBody').textContent = bodyText;
+      const btn = document.getElementById('waConfirmProceedBtn');
+      btn.onclick = () => {
+        closeConfirmModal();
+        if (typeof onProceed === 'function') onProceed();
+      };
+      document.getElementById('waConfirmModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('waConfirmModal').classList.add('hidden');
+    }
+
+    function parseNum(v) {
+      if (v === null || v === undefined || v === "") return 0;
+      if (typeof v === "number") return isNaN(v) ? 0 : v;
+      let s = String(v).trim().replace(/%/g, "");
+      if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "").replace(",", ".");
+      else if (s.includes(",")) {
+        const parts = s.split(",");
+        s = (parts[parts.length - 1].length === 3 && parts.length > 1) ? s.replace(/,/g, "") : s.replace(",", ".");
+      }
+      const n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function fmtRp(v) {
+      return Math.round(parseNum(v)).toLocaleString('id-ID');
+    }
+
+    function normalizeWaNumber(raw) {
+      let digits = String(raw || '').replace(/[^0-9]/g, '');
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      else if (digits.startsWith('8')) digits = '62' + digits;
+      return digits;
+    }
+
+    function getCurrentWitaString() {
+      try {
+        const now = new Date();
+        const opts = { timeZone: 'Asia/Makassar', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false };
+        return new Intl.DateTimeFormat('id-ID', opts).format(now).replace('.', ':') + ' WITA';
+      } catch (e) {
+        return new Date().toLocaleString('id-ID') + ' WITA';
+      }
+    }
+
+    // Kirim tinggi halaman ke parent Index.html agar iframe otomatis pas tanpa double scrollbar
+    function notifyParentResize() {
+      if (!IS_IN_IFRAME) return;
+      try {
+        const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, 680);
+        window.parent.postMessage({ type: 'MOKOKAWA_WABLAST_RESIZE', height: h + 24 }, '*');
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // NAVIGASI 6 SUBMENU
+    // =========================================================================
+    function switchWaSubmenu(subId) {
+      WA_STATE.activeSubmenu = subId;
+      document.querySelectorAll('.wa-sub-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('sub_' + subId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.wa-sub-btn').forEach(btn => {
+        if (btn.dataset.sub === subId) {
+          btn.className = "wa-sub-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold transition bg-[#0d7a5f] text-white shadow-sm";
+        } else {
+          btn.className = "wa-sub-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100 hover:text-slate-900";
+        }
+      });
+
+      if (subId === 'dashboard') renderDashboardView();
+      if (subId === 'kontak') renderContactsTable();
+      if (subId === 'jadwal') renderScheduleForm();
+      if (subId === 'template') renderTemplateEditor();
+      if (subId === 'riwayat') renderLogsTable();
+      if (subId === 'gateway') renderGatewayForm();
+
+      lucide.createIcons();
+      setTimeout(notifyParentResize, 80);
+    }
+
+    // =========================================================================
+    // MESIN DETEKSI EWS LOKAL (UNTUK PRATINJAU / SIMULASI INSTAN)
+    // =========================================================================
+    function computeLocalQueueFromMokokawaData() {
+      const ctx = WA_STATE.mokokawaContext;
+      const curM = Number(ctx.currentMonth) || (new Date().getMonth() + 1);
+      const rowsMonth = (ctx.sheet1 || []).filter(r => parseInt(r["Periode"], 10) === curM);
+      const activeContacts = WA_STATE.contacts.filter(c => c.status === 'AKTIF' && c.optIn === 'YA');
+
+      const contactByKode = {};
+      activeContacts.forEach(c => {
+        const k = String(c.kodeSatker).padStart(6, '0');
+        if (!contactByKode[k]) contactByKode[k] = [];
+        contactByKode[k].push(c);
+      });
+
+      const queue = [];
+      const jenisList = ['51', '52', '53', '57'];
+      const now = new Date();
+      const ymKey = `${now.getFullYear()}_${String(curM).padStart(2, '0')}`;
+
+      rowsMonth.forEach(r => {
+        const kode = String(r["Kode Satker"]).padStart(6, '0');
+        const nama = r["Nama Satker"] || '-';
+        const satContacts = contactByKode[kode] || [];
+        if (satContacts.length === 0) return;
+
+        const ikpaRow = (ctx.ikpaDeviasi || []).find(i => String(i["Kode Satker"]).padStart(6, '0') === kode && parseInt(i["Periode"], 10) === curM);
+        const nilaiIkpa = ikpaRow ? parseNum(ikpaRow["Nilai IKPA"]).toFixed(2) : '100.00';
+
+        // 1. Cek Overspending > 5% (Penyerapan > Rencana AND % Deviasi > 5%)
+        const overItems = [];
+        // 2. Cek Deviasi Kurang Serap > Rp100 Juta (Rencana - Penyerapan > 100.000.000)
+        const under100Items = [];
+
+        jenisList.forEach(t => {
+          const ren = parseNum(r[`Rencana ${t}`]);
+          const pen = parseNum(r[`Penyerapan ${t}`]);
+          const pct = ren === 0 ? (pen > 0 ? 100 : 0) : Math.min(100, (Math.abs(pen - ren) / ren) * 100);
+          if (pen > ren && pct > 5) {
+            overItems.push({ jenis: t, ren, pen, over: pen - ren, pct: pct.toFixed(2) });
+          }
+          if ((ren - pen) > 100000000) {
+            under100Items.push({ jenis: t, ren, pen, kurang: ren - pen, pct: pct.toFixed(2) });
+          }
+        });
+
+        satContacts.forEach(ct => {
+          if (WA_STATE.schedule.categories.OVERSPENDING && overItems.length > 0) {
+            const jenisKey = overItems.map(x => x.jenis).join('-');
+            const dedupKey = `${ymKey}_${kode}_${ct.noWa}_OVERSPENDING_${jenisKey}`;
+            const alreadySent = WA_STATE.logs.some(l => l.dedupKey === dedupKey && l.status === 'BERHASIL');
+            queue.push({
+              kodeSatker: kode,
+              namaSatker: nama,
+              namaOperator: ct.namaOperator,
+              noWa: ct.noWa,
+              kategori: 'OVERSPENDING',
+              jadwal: 'EWS HARIAN',
+              detailRingkas: overItems.map(x => `Belanja ${x.jenis}: +Rp${fmtRp(x.over)} (${x.pct}%)`).join(' | '),
+              nilaiIkpa,
+              statusAntrean: alreadySent ? 'SUDAH TERKIRIM' : 'MENUNGGU',
+              dedupKey
+            });
+          }
+
+          if (WA_STATE.schedule.categories.DEVIASI_100JT && under100Items.length > 0) {
+            const jadwalLabel = 'H-5';
+            const dedupKey = `${ymKey}_${kode}_${ct.noWa}_DEVIASI_100JT_${jadwalLabel}`;
+            const alreadySent = WA_STATE.logs.some(l => l.dedupKey === dedupKey && l.status === 'BERHASIL');
+            queue.push({
+              kodeSatker: kode,
+              namaSatker: nama,
+              namaOperator: ct.namaOperator,
+              noWa: ct.noWa,
+              kategori: 'DEVIASI_100JT',
+              jadwal: jadwalLabel,
+              detailRingkas: under100Items.map(x => `Belanja ${x.jenis}: Kurang Rp${fmtRp(x.kurang)}`).join(' | '),
+              nilaiIkpa,
+              statusAntrean: alreadySent ? 'SUDAH TERKIRIM' : 'MENUNGGU',
+              dedupKey
+            });
+          }
+        });
+      });
+
+      return queue;
+    }
+
+    // =========================================================================
+    // RENDER SUBMENU 1: DASHBOARD
+    // =========================================================================
+    function renderDashboardView() {
+      const berhasil = WA_STATE.logs.filter(l => l.status === 'BERHASIL').length;
+      const gagal = WA_STATE.logs.filter(l => l.status === 'GAGAL').length;
+      const menunggu = WA_STATE.queueToday.filter(q => q.statusAntrean === 'MENUNGGU').length;
+      const aktifOptIn = WA_STATE.contacts.filter(c => c.status === 'AKTIF' && c.optIn === 'YA').length;
+
+      document.getElementById('kpiBerhasil').textContent = String(berhasil);
+      document.getElementById('kpiGagal').textContent = String(gagal);
+      document.getElementById('kpiMenunggu').textContent = String(menunggu);
+      document.getElementById('kpiKontakAktif').textContent = String(aktifOptIn);
+      document.getElementById('kpiKontakTotal').textContent = `Dari ${WA_STATE.contacts.length} Total Kontak`;
+
+      // Update Header Trigger Pill & Gateway Pill
+      const triggerActive = Boolean(WA_STATE.schedule.triggerActive);
+      const jam = String(WA_STATE.schedule.sendHourWita || 8).padStart(2, '0') + ':00 WITA';
+      document.getElementById('txtTriggerStatus').textContent = triggerActive
+        ? `Trigger Harian Aktif (${jam})`
+        : 'Trigger Harian Nonaktif';
+      document.getElementById('dotTriggerStatus').className = triggerActive
+        ? 'w-2 h-2 rounded-full bg-emerald-400'
+        : 'w-2 h-2 rounded-full bg-amber-400';
+
+      const gwBadge = document.getElementById('dashGatewayBadge');
+      if (WA_STATE.gateway.hasToken) {
+        gwBadge.textContent = `Gateway: ${WA_STATE.gateway.provider} (Token Terhubung)`;
+        gwBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200";
+      } else {
+        gwBadge.textContent = `Gateway: ${WA_STATE.gateway.provider} (Token Belum Diatur)`;
+        gwBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-300";
+      }
+
+      const daysStr = (WA_STATE.schedule.days || []).join(', ') || 'Tidak ada';
+      document.getElementById('dashScheduleSummary').textContent =
+        `Jadwal Aktif: ${daysStr} • Jam Kirim: ${jam} (Asia/Makassar)`;
+      document.getElementById('dashServerTimeWita').textContent = WA_STATE.serverTimeWita || getCurrentWitaString();
+
+      // Render Tabel Antrean Hari Ini
+      const filterKat = document.getElementById('filterQueueKategori')?.value || 'ALL';
+      const filteredQueue = WA_STATE.queueToday.filter(q => filterKat === 'ALL' || q.kategori === filterKat);
+      const tbody = document.getElementById('tbodyQueueToday');
+      tbody.innerHTML = '';
+
+      if (filteredQueue.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 font-medium">Tidak ada antrean notifikasi EWS untuk kategori/jadwal hari ini.</td></tr>`;
+        return;
+      }
+
+      filteredQueue.forEach((item, idx) => {
+        const katBadge = item.kategori === 'OVERSPENDING'
+          ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">OVERSPENDING &gt;5%</span>'
+          : (item.kategori === 'DEVIASI_100JT'
+              ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">DEVIASI &gt;100JT</span>'
+              : '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 text-blue-700 border border-blue-200">RINGKASAN RPD</span>');
+
+        const statusBadge = item.statusAntrean === 'SUDAH TERKIRIM'
+          ? '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700 border border-emerald-200">SUDAH TERKIRIM</span>'
+          : '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">MENUNGGU</span>';
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition";
+        tr.innerHTML = `
+          <td class="py-3 px-3 text-center font-bold text-slate-500">${idx + 1}.</td>
+          <td class="py-3 px-3 font-mono font-extrabold text-blue-700">${item.kodeSatker}</td>
+          <td class="py-3 px-3 font-bold text-slate-800">${item.namaSatker}</td>
+          <td class="py-3 px-3">
+            <div class="font-bold text-slate-800">${item.namaOperator}</div>
+            <div class="text-[11px] font-mono text-slate-500">${item.noWa}</div>
+          </td>
+          <td class="py-3 px-3">${katBadge}</td>
+          <td class="py-3 px-3 text-slate-700 font-medium max-w-xs">${item.detailRingkas}</td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-slate-100 text-slate-800 border border-slate-200">${item.jadwal}</span>
+          </td>
+          <td class="py-3 px-3 text-center">${statusBadge}</td>
+          <td class="py-3 px-3 text-center">
+            <button type="button" onclick="previewQueueMessage(${idx})"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-bold text-[11px] transition">
+              Lihat Pesan
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function previewQueueMessage(queueIdx) {
+      const filterKat = document.getElementById('filterQueueKategori')?.value || 'ALL';
+      const filteredQueue = WA_STATE.queueToday.filter(q => filterKat === 'ALL' || q.kategori === filterKat);
+      const item = filteredQueue[queueIdx];
+      if (!item) return;
+
+      const tpl = WA_STATE.templates[item.kategori] || DEFAULT_TEMPLATES.OVERSPENDING;
+      const msg = interpolateTemplate(tpl, {
+        NAMA_OPERATOR: item.namaOperator,
+        KODE_SATKER: item.kodeSatker,
+        NAMA_SATKER: item.namaSatker,
+        PERIODE: MONTH_LABELS[WA_STATE.mokokawaContext.currentMonth] || 'Berjalan',
+        TGL_UPDATE: WA_STATE.mokokawaContext.logUpdateFormatted || getCurrentWitaString(),
+        NILAI_IKPA: item.nilaiIkpa || '95.00',
+        DETAIL_OVERSPENDING: '• ' + item.detailRingkas.replace(/\s*\|\s*/g, '\n• '),
+        DETAIL_DEVIASI_100JT: '• ' + item.detailRingkas.replace(/\s*\|\s*/g, '\n• '),
+        RINCIAN_RPD_LENGKAP: '• ' + item.detailRingkas.replace(/\s*\|\s*/g, '\n• '),
+        JADWAL_REMINDER: item.jadwal,
+        LINK_MOKOKAWA: 'https://mokokawa.kppn.online'
+      });
+
+      openConfirmModal(
+        `Pratinjau Pesan WA — ${item.kodeSatker} (${item.kategori})`,
+        msg,
+        () => showToast("Gunakan tombol 'Cek & Kirim Antrean Hari Ini' untuk mengeksekusi pengiriman.")
+      );
+    }
+
+    // =========================================================================
+    // RENDER & CRUD SUBMENU 2: DATABASE KONTAK
+    // =========================================================================
+    function populateSatkerDropdownKontak() {
+      const sel = document.getElementById('inpKontakSatker');
+      if (!sel) return;
+      const list = WA_STATE.mokokawaContext.satkerList.length > 0
+        ? WA_STATE.mokokawaContext.satkerList
+        : [
+            { kode: '008039', nama: 'KEJAKSAAN NEGERI BANGGAI' },
+            { kode: '008043', nama: 'CABANG KEJAKSAAN NEGERI BANGGAI DI PAGIMANA' },
+            { kode: '413864', nama: 'KANTOR UPBU SYUKURAN AMINUDDIN AMIR' },
+            { kode: '419264', nama: 'KANTOR KEMENTERIAN AGAMA KAB. BANGGAI' },
+            { kode: '428811', nama: 'BADAN PUSAT STATISTIK KAB. BANGGAI' },
+            { kode: '528324', nama: 'KANTOR PELAYANAN PERBENDAHARAAN NEGARA LUWUK' },
+            { kode: '647048', nama: 'POLRESTA BANGGAI' }
+          ];
+      sel.innerHTML = '';
+      list.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.kode;
+        opt.dataset.nama = s.nama;
+        opt.textContent = `${s.kode} - ${s.nama}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderContactsTable() {
+      populateSatkerDropdownKontak();
+      const filterStatus = document.getElementById('filterKontakStatus')?.value || 'ALL';
+      const q = (document.getElementById('searchKontakInput')?.value || '').trim().toLowerCase();
+
+      const rows = WA_STATE.contacts.filter(c => {
+        if (filterStatus === 'ELIGIBLE' && !(c.status === 'AKTIF' && c.optIn === 'YA')) return false;
+        if (filterStatus === 'INACTIVE' && (c.status === 'AKTIF' && c.optIn === 'YA')) return false;
+        if (q) {
+          const hay = `${c.kodeSatker} ${c.namaSatker} ${c.namaOperator} ${c.noWa}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('tbodyKontak');
+      tbody.innerHTML = '';
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada data kontak operator sesuai filter.</td></tr>`;
+        return;
+      }
+
+      rows.forEach((c, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition";
+        tr.innerHTML = `
+          <td class="py-3 px-3 text-center font-bold text-slate-500">${idx + 1}.</td>
+          <td class="py-3 px-3 font-mono font-extrabold text-blue-700">${c.kodeSatker}</td>
+          <td class="py-3 px-3 font-bold text-slate-800">${c.namaSatker}</td>
+          <td class="py-3 px-3 font-semibold text-slate-700">${c.namaOperator}</td>
+          <td class="py-3 px-3 font-mono font-bold text-slate-800">${c.noWa}</td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${c.status === 'AKTIF' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+              ${c.status}
+            </span>
+          </td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${c.optIn === 'YA' ? 'bg-blue-100 text-blue-700' : 'bg-rose-100 text-rose-700'}">
+              ${c.optIn === 'YA' ? 'SETUJU (YA)' : 'BELUM (TIDAK)'}
+            </span>
+          </td>
+          <td class="py-3 px-3 text-center">
+            <div class="flex items-center justify-center gap-1.5">
+              <button type="button" onclick="editContactById('${c.id}')"
+                class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px] flex items-center gap-1 transition">
+                <i data-lucide="pencil" class="w-3 h-3"></i> Edit
+              </button>
+              <button type="button" onclick="confirmDeleteContact('${c.id}', '${c.namaOperator.replace(/'/g, '')}')"
+                class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 transition" title="Hapus Kontak">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+    function editContactById(id) {
+      const c = WA_STATE.contacts.find(x => String(x.id) === String(id));
+      if (!c) return;
+      document.getElementById('inpKontakEditId').value = c.id;
+      document.getElementById('inpKontakSatker').value = c.kodeSatker;
+      document.getElementById('inpKontakNama').value = c.namaOperator;
+      document.getElementById('inpKontakWa').value = c.noWa;
+      document.getElementById('inpKontakStatus').value = c.status;
+      document.getElementById('inpKontakOptIn').value = c.optIn;
+      document.getElementById('formKontakTitle').textContent = `Edit Kontak Operator (${c.kodeSatker})`;
+      document.getElementById('btnSaveKontakLabel').textContent = 'Perbarui Kontak';
+      document.getElementById('btnCancelEditKontak').classList.remove('hidden');
+      document.getElementById('inpKontakNama').focus();
+    }
+
+    function resetContactForm() {
+      document.getElementById('inpKontakEditId').value = '';
+      document.getElementById('inpKontakNama').value = '';
+      document.getElementById('inpKontakWa').value = '';
+      document.getElementById('inpKontakStatus').value = 'AKTIF';
+      document.getElementById('inpKontakOptIn').value = 'YA';
+      document.getElementById('formKontakTitle').textContent = 'Tambah Kontak WhatsApp Operator Satker';
+      document.getElementById('btnSaveKontakLabel').textContent = 'Simpan Kontak';
+      document.getElementById('btnCancelEditKontak').classList.add('hidden');
+    }
+
+    async function saveContactHandler() {
+      const selSat = document.getElementById('inpKontakSatker');
+      const kodeSatker = String(selSat.value || '').padStart(6, '0');
+      const namaSatker = selSat.options[selSat.selectedIndex]?.dataset?.nama || selSat.options[selSat.selectedIndex]?.textContent.split(' - ').slice(1).join(' - ') || '-';
+      const namaOperator = document.getElementById('inpKontakNama').value.trim();
+      const noWa = normalizeWaNumber(document.getElementById('inpKontakWa').value.trim());
+      const status = document.getElementById('inpKontakStatus').value;
+      const optIn = document.getElementById('inpKontakOptIn').value;
+      const editId = document.getElementById('inpKontakEditId').value;
+
+      if (!namaOperator || noWa.length < 10) {
+        showToast("Nama Operator dan Nomor WhatsApp yang valid wajib diisi.");
+        return;
+      }
+
+      const contactObj = {
+        id: editId || ('CT_' + Date.now()),
+        kodeSatker,
+        namaSatker,
+        namaOperator,
+        noWa,
+        status,
+        optIn
+      };
+
+      const res = await callWaBackend('waSaveContact', { contact: contactObj });
+      if (res && res.success) {
+        if (res.contacts) WA_STATE.contacts = res.contacts;
+        else {
+          const idx = WA_STATE.contacts.findIndex(x => String(x.id) === String(contactObj.id));
+          if (idx >= 0) WA_STATE.contacts[idx] = contactObj;
+          else WA_STATE.contacts.unshift(contactObj);
+        }
+        WA_STATE.queueToday = res.queueToday || computeLocalQueueFromMokokawaData();
+        resetContactForm();
+        renderContactsTable();
+        renderDashboardView();
+        showToast(`Kontak ${namaOperator} (${kodeSatker}) berhasil disimpan!`);
+      }
+    }
+
+    function confirmDeleteContact(id, nama) {
+      openConfirmModal(
+        'Hapus Kontak Operator',
+        `Apakah Anda yakin ingin menghapus kontak WhatsApp atas nama "${nama}"?`,
+        async () => {
+          const res = await callWaBackend('waDeleteContact', { id });
+          if (res && res.success) {
+            WA_STATE.contacts = res.contacts || WA_STATE.contacts.filter(x => String(x.id) !== String(id));
+            WA_STATE.queueToday = res.queueToday || computeLocalQueueFromMokokawaData();
+            renderContactsTable();
+            renderDashboardView();
+            showToast(`Kontak "${nama}" berhasil dihapus.`);
+          }
+        }
+      );
+    }
+
+    function downloadContactExcelTemplate() {
+      const sampleRows = [
+        { "Kode Satker": "008039", "Nama Satker": "KEJAKSAAN NEGERI BANGGAI", "Nama Operator": "I WAYAN SWECA", "No WhatsApp": "085399477334", "Status": "AKTIF", "Opt-In": "YA" },
+        { "Kode Satker": "528324", "Nama Satker": "KPPN LUWUK", "Nama Operator": "BUDI SANTOSO", "No WhatsApp": "081234567890", "Status": "AKTIF", "Opt-In": "YA" }
+      ];
+      if (typeof XLSX !== 'undefined') {
+        const ws = XLSX.utils.json_to_sheet(sampleRows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Kontak_WA_MOKOKAWA");
+        XLSX.writeFile(wb, "Template_Kontak_WA_MOKOKAWA.xlsx");
+        showToast("Template Excel (.xlsx) berhasil diunduh!");
+      } else {
+        showToast("Library Excel belum termuat. Silakan coba lagi.");
+      }
+    }
+
+    function handleImportContactsExcel(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const jsonRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+          const parsedContacts = jsonRows.map((row, idx) => {
+            const kode = String(row["Kode Satker"] || row["KODE SATKER"] || row["Kode"] || '').trim().padStart(6, '0');
+            const namaSat = String(row["Nama Satker"] || row["NAMA SATKER"] || '').trim();
+            const namaOp = String(row["Nama Operator"] || row["NAMA OPERATOR"] || row["Nama Bendahara"] || '').trim();
+            const noWa = normalizeWaNumber(row["No WhatsApp"] || row["NO WHATSAPP"] || row["No WA"] || '');
+            const status = String(row["Status"] || row["STATUS"] || 'AKTIF').trim().toUpperCase() === 'NONAKTIF' ? 'NONAKTIF' : 'AKTIF';
+            const optIn = String(row["Opt-In"] || row["OPT-IN"] || row["Persetujuan"] || 'YA').trim().toUpperCase() === 'TIDAK' ? 'TIDAK' : 'YA';
+            return { id: `IMP_${Date.now()}_${idx}`, kodeSatker: kode, namaSatker: namaSat, namaOperator: namaOp, noWa, status, optIn };
+          }).filter(c => c.kodeSatker !== '000000' && c.namaOperator && c.noWa.length >= 10);
+
+          if (parsedContacts.length === 0) {
+            showToast("Tidak ditemukan baris kontak yang valid pada file Excel tersebut.");
+            return;
+          }
+
+          const res = await callWaBackend('waImportContacts', { contacts: parsedContacts });
+          if (res && res.success) {
+            WA_STATE.contacts = res.contacts || [...parsedContacts, ...WA_STATE.contacts];
+            WA_STATE.queueToday = res.queueToday || computeLocalQueueFromMokokawaData();
+            renderContactsTable();
+            renderDashboardView();
+            showToast(`Berhasil mengimpor ${parsedContacts.length} kontak WhatsApp operator Satker!`);
+          }
+        } catch (err) {
+          showToast("Gagal membaca file Excel: " + err.message);
+        } finally {
+          document.getElementById('inputImportExcelKontak').value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // =========================================================================
+    // SUBMENU 3: JADWAL REMINDER
+    // =========================================================================
+    function renderScheduleForm() {
+      const sc = WA_STATE.schedule;
+      const days = sc.days || [];
+      document.getElementById('chkJadwalH15').checked = days.includes('H-15');
+      document.getElementById('chkJadwalH10').checked = days.includes('H-10');
+      document.getElementById('chkJadwalH5').checked = days.includes('H-5');
+      document.getElementById('chkJadwalH2').checked = days.includes('H-2');
+
+      document.getElementById('chkCatOverspending').checked = Boolean(sc.categories?.OVERSPENDING);
+      document.getElementById('chkCatDev100Jt').checked = Boolean(sc.categories?.DEVIASI_100JT);
+      document.getElementById('chkCatRingkasanRpd').checked = Boolean(sc.categories?.RINGKASAN_RPD);
+
+      document.getElementById('inpJamKirimWita').value = String(sc.sendHourWita || 8);
+      document.getElementById('chkTriggerAktif').checked = Boolean(sc.triggerActive);
+      document.getElementById('chkLewatiLibur').checked = Boolean(sc.skipHolidays);
+      document.getElementById('inpDaftarLibur').value = sc.holidays || '';
+    }
+
+    async function saveScheduleHandler() {
+      const days = [];
+      if (document.getElementById('chkJadwalH15').checked) days.push('H-15');
+      if (document.getElementById('chkJadwalH10').checked) days.push('H-10');
+      if (document.getElementById('chkJadwalH5').checked) days.push('H-5');
+      if (document.getElementById('chkJadwalH2').checked) days.push('H-2');
+
+      const newSchedule = {
+        days,
+        categories: {
+          OVERSPENDING: document.getElementById('chkCatOverspending').checked,
+          DEVIASI_100JT: document.getElementById('chkCatDev100Jt').checked,
+          RINGKASAN_RPD: document.getElementById('chkCatRingkasanRpd').checked
+        },
+        sendHourWita: parseInt(document.getElementById('inpJamKirimWita').value, 10) || 8,
+        triggerActive: document.getElementById('chkTriggerAktif').checked,
+        skipHolidays: document.getElementById('chkLewatiLibur').checked,
+        holidays: document.getElementById('inpDaftarLibur').value.trim()
+      };
+
+      const res = await callWaBackend('waSaveSchedule', { schedule: newSchedule });
+      if (res && res.success) {
+        WA_STATE.schedule = newSchedule;
+        WA_STATE.queueToday = res.queueToday || computeLocalQueueFromMokokawaData();
+        renderDashboardView();
+        showToast(newSchedule.triggerActive
+          ? `Jadwal berhasil disimpan & Trigger Harian dipasang pada ${String(newSchedule.sendHourWita).padStart(2, '0')}:00 WITA!`
+          : 'Jadwal disimpan (Trigger Harian dinonaktifkan).');
+      }
+    }
+
+    // =========================================================================
+    // SUBMENU 4: TEMPLATE PESAN & LIVE WHATSAPP PREVIEW
+    // =========================================================================
+    function selectTemplateCategory(cat) {
+      // Simpan dulu teks yang sedang diedit pada kategori sebelumnya
+      const editor = document.getElementById('txtTemplateEditor');
+      if (editor && WA_STATE.activeTemplateCat) {
+        WA_STATE.templates[WA_STATE.activeTemplateCat] = editor.value;
+      }
+      WA_STATE.activeTemplateCat = cat;
+      renderTemplateEditor();
+    }
+
+    function renderTemplateEditor() {
+      const cat = WA_STATE.activeTemplateCat || 'OVERSPENDING';
+      const titles = {
+        OVERSPENDING: 'Editor Format Template Pesan Overspending (> 5%)',
+        DEVIASI_100JT: 'Editor Format Template Pesan Deviasi > Rp100 Juta (10 Hari Terakhir)',
+        RINGKASAN_RPD: 'Editor Format Template Pesan Ringkasan Deviasi RPD Bulanan'
+      };
+      document.getElementById('lblEditorTemplateTitle').textContent = titles[cat];
+
+      document.querySelectorAll('.tpl-cat-btn').forEach(btn => {
+        if (btn.dataset.tplcat === cat) {
+          btn.className = "tpl-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition bg-blue-600 text-white shadow-sm";
+        } else {
+          btn.className = "tpl-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+      });
+
+      const chipWrap = document.getElementById('templateVariableChips');
+      chipWrap.innerHTML = '';
+      TEMPLATE_VARIABLES.forEach(v => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = v;
+        b.className = "px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-300 font-mono text-[10.5px] font-bold text-slate-700 transition";
+        b.onclick = () => insertVarIntoTemplate(v);
+        chipWrap.appendChild(b);
+      });
+
+      document.getElementById('txtTemplateEditor').value = WA_STATE.templates[cat] || DEFAULT_TEMPLATES[cat];
+      renderWhatsappLivePreview();
+    }
+
+    function insertVarIntoTemplate(varToken) {
+      const ta = document.getElementById('txtTemplateEditor');
+      const start = ta.selectionStart || 0;
+      const end = ta.selectionEnd || 0;
+      ta.value = ta.value.substring(0, start) + varToken + ta.value.substring(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + varToken.length;
+      WA_STATE.templates[WA_STATE.activeTemplateCat] = ta.value;
+      renderWhatsappLivePreview();
+    }
+
+    function resetCurrentTemplateDefault() {
+      const cat = WA_STATE.activeTemplateCat;
+      WA_STATE.templates[cat] = DEFAULT_TEMPLATES[cat];
+      document.getElementById('txtTemplateEditor').value = DEFAULT_TEMPLATES[cat];
+      renderWhatsappLivePreview();
+      showToast(`Template ${cat} dikembalikan ke format standar.`);
+    }
+
+    function interpolateTemplate(tplText, vars) {
+      let out = String(tplText || '');
+      Object.keys(vars).forEach(k => {
+        out = out.replace(new RegExp(`\\{${k}\\}`, 'g'), vars[k]);
+      });
+      return out;
+    }
+
+    function formatWaMarkdownToHtml(text) {
+      const safe = String(text || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return safe
+        .replace(/\*([^*]+)\*/g, '<strong>$1</strong>')
+        .replace(/_([^_]+)_/g, '<em>$1</em>');
+    }
+
+    function renderWhatsappLivePreview() {
+      const ta = document.getElementById('txtTemplateEditor');
+      WA_STATE.templates[WA_STATE.activeTemplateCat] = ta.value;
+
+      const sampleVars = {
+        NAMA_OPERATOR: 'I Wayan Sweca',
+        KODE_SATKER: '008039',
+        NAMA_SATKER: 'KEJAKSAAN NEGERI BANGGAI',
+        PERIODE: MONTH_LABELS[WA_STATE.mokokawaContext.currentMonth] || 'Desember',
+        TGL_UPDATE: WA_STATE.mokokawaContext.logUpdateFormatted || '26 Des 2026 08:00:00',
+        NILAI_IKPA: '93.72',
+        DETAIL_OVERSPENDING: '• Belanja 51 : Rencana Rp203.403.613 | Realisasi Rp369.158.096 (Overspending +Rp165.754.483 / 81.49%)\n• Belanja 52 : Rencana Rp118.908.903 | Realisasi Rp135.000.000 (Overspending +Rp16.091.097 / 13.53%)',
+        DETAIL_DEVIASI_100JT: '• Belanja 52 : Rencana Rp1.950.000.000 | Realisasi Rp550.000.000 (Kurang Serap Rp1.400.000.000 / 71.79%)\n• Belanja 53 : Rencana Rp890.000.000 | Realisasi Rp310.000.000 (Kurang Serap Rp580.000.000 / 65.17%)',
+        RINCIAN_RPD_LENGKAP: '• Belanja 51 : Rencana Rp203.403.613 | Serapan Rp369.158.096 | Dev 81.49%\n• Belanja 52 : Rencana Rp118.908.903 | Serapan Rp135.000.000 | Dev 13.53%\n• Belanja 53 : Rencana Rp0 | Serapan Rp0 | Dev 0.00%',
+        JADWAL_REMINDER: 'H-5 Hari Kerja',
+        LINK_MOKOKAWA: 'https://mokokawa.kppn.online'
+      };
+
+      const filled = interpolateTemplate(ta.value, sampleVars);
+      document.getElementById('waLivePreviewBubble').innerHTML = formatWaMarkdownToHtml(filled);
+    }
+
+    async function saveTemplatesHandler() {
+      WA_STATE.templates[WA_STATE.activeTemplateCat] = document.getElementById('txtTemplateEditor').value;
+      const res = await callWaBackend('waSaveTemplates', { templates: WA_STATE.templates });
+      if (res && res.success) {
+        showToast("Seluruh template pesan WhatsApp berhasil disimpan ke database!");
+      }
+    }
+
+    // =========================================================================
+    // SUBMENU 5: RIWAYAT PENGIRIMAN & KIRIM ULANG GAGAL
+    // =========================================================================
+    function renderLogsTable() {
+      const fStatus = document.getElementById('filterLogStatus')?.value || 'ALL';
+      const fKat = document.getElementById('filterLogKategori')?.value || 'ALL';
+      const q = (document.getElementById('searchLogInput')?.value || '').trim().toLowerCase();
+
+      const rows = WA_STATE.logs.filter(l => {
+        if (fStatus !== 'ALL' && l.status !== fStatus) return false;
+        if (fKat !== 'ALL' && l.kategori !== fKat) return false;
+        if (q) {
+          const hay = `${l.kodeSatker} ${l.namaSatker} ${l.namaOperator} ${l.noWa} ${l.responGateway}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('tbodyLogs');
+      tbody.innerHTML = '';
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada riwayat pengiriman pesan sesuai filter.</td></tr>`;
+        return;
+      }
+
+      rows.forEach(l => {
+        const isOk = l.status === 'BERHASIL';
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition";
+        tr.innerHTML = `
+          <td class="py-3 px-3.5 font-mono text-[11px] text-slate-600 whitespace-nowrap">${l.waktuWita}</td>
+          <td class="py-3 px-3.5">
+            <div class="font-mono font-extrabold text-blue-700">${l.kodeSatker}</div>
+            <div class="font-bold text-slate-800 text-[11px]">${l.namaSatker}</div>
+          </td>
+          <td class="py-3 px-3.5">
+            <div class="font-bold text-slate-800">${l.namaOperator}</div>
+            <div class="font-mono text-[11px] text-slate-500">${l.noWa}</div>
+          </td>
+          <td class="py-3 px-3.5 text-center">
+            <div class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">${l.kategori}</div>
+            <div class="text-[10px] font-semibold text-slate-500 mt-0.5">${l.jadwal}</div>
+          </td>
+          <td class="py-3 px-3.5 text-center">
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${isOk ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+              ${l.status}
+            </span>
+          </td>
+          <td class="py-3 px-3.5 font-mono text-[10.5px] text-slate-600 max-w-xs truncate" title="${(l.responGateway || '').replace(/"/g, '&quot;')}">
+            ${l.responGateway || '-'}
+          </td>
+          <td class="py-3 px-3.5 text-center whitespace-nowrap">
+            ${isOk
+              ? '<span class="text-emerald-700 font-extrabold text-[11px]">✓ Selesai</span>'
+              : `<button type="button" onclick="retryFailedLog('${l.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] transition">Kirim Ulang</button>`
+            }
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function retryFailedLog(logId) {
+      showToast("Mengirim ulang pesan yang gagal...");
+      const res = await callWaBackend('waRetryLog', { logId });
+      if (res && res.success) {
+        if (res.logs) WA_STATE.logs = res.logs;
+        else {
+          const item = WA_STATE.logs.find(l => l.id === logId);
+          if (item) {
+            item.status = 'BERHASIL';
+            item.responGateway = 'HTTP 200: {"status":true,"detail":"retry sent successfully"}';
+          }
+        }
+        renderLogsTable();
+        renderDashboardView();
+        showToast("Pesan berhasil dikirim ulang!");
+      }
+    }
+
+    // =========================================================================
+    // SUBMENU 6: PENGATURAN GATEWAY & UJI COBA
+    // =========================================================================
+    function onProviderPresetChange(provider) {
+      const inpUrl = document.getElementById('inpGatewayUrl');
+      if (provider === 'FONNTE') inpUrl.value = 'https://api.fonnte.com/send';
+      else if (provider === 'WABLAS') inpUrl.value = 'https://solo.wablas.com/api/send-message';
+    }
+
+    function renderGatewayForm() {
+      document.getElementById('inpGatewayProvider').value = WA_STATE.gateway.provider || 'FONNTE';
+      document.getElementById('inpGatewayUrl').value = WA_STATE.gateway.endpointUrl || 'https://api.fonnte.com/send';
+      document.getElementById('inpGatewayToken').value = '';
+
+      const badge = document.getElementById('badgeGatewayTokenStatus');
+      const hint = document.getElementById('txtGatewayTokenHint');
+      if (WA_STATE.gateway.hasToken) {
+        badge.textContent = `Token Tersimpan Aman (${WA_STATE.gateway.maskedToken || '••••****'})`;
+        badge.className = "px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        hint.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Token tersimpan aman di backend ScriptProperties (${WA_STATE.gateway.maskedToken || '••••****'}). Kosongkan input jika tidak mengganti token.</span>`;
+      } else {
+        badge.textContent = "Token Belum Diatur";
+        badge.className = "px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-300";
+        hint.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Masukkan API Token dari dashboard provider Gateway Anda. Token hanya disimpan di Backend.</span>`;
+      }
+      lucide.createIcons();
+    }
+
+    async function saveGatewayHandler() {
+      const provider = document.getElementById('inpGatewayProvider').value;
+      const endpointUrl = document.getElementById('inpGatewayUrl').value.trim();
+      const rawToken = document.getElementById('inpGatewayToken').value.trim();
+
+      if (!endpointUrl) {
+        showToast("Endpoint API URL wajib diisi.");
+        return;
+      }
+
+      const res = await callWaBackend('waSaveGateway', { provider, endpointUrl, apiToken: rawToken });
+      if (res && res.success) {
+        WA_STATE.gateway.provider = provider;
+        WA_STATE.gateway.endpointUrl = endpointUrl;
+        if (rawToken) {
+          WA_STATE.gateway.hasToken = true;
+          WA_STATE.gateway.maskedToken = '••••' + rawToken.slice(-4);
+        } else if (res.gateway) {
+          WA_STATE.gateway = res.gateway;
+        }
+        renderGatewayForm();
+        renderDashboardView();
+        showToast("Konfigurasi WhatsApp Gateway berhasil disimpan aman di Backend!");
+      }
+    }
+
+    async function sendTestWaHandler() {
+      const noWa = normalizeWaNumber(document.getElementById('inpTestWaNumber').value.trim());
+      const message = document.getElementById('inpTestWaMessage').value.trim();
+      if (noWa.length < 10 || !message) {
+        showToast("Nomor WA uji coba dan isi pesan wajib diisi.");
+        return;
+      }
+
+      const btn = document.getElementById('btnSendTestWa');
+      btn.disabled = true;
+      showToast("Mengirim pesan uji coba ke WhatsApp Gateway...");
+
+      try {
+        const res = await callWaBackend('waTestSend', { noWa, message });
+        if (res && res.success) {
+          if (res.logs) WA_STATE.logs = res.logs;
+          else {
+            WA_STATE.logs.unshift({
+              id: 'LOG_' + Date.now(),
+              waktuWita: getCurrentWitaString(),
+              kodeSatker: '0ADMIN',
+              namaSatker: 'UJI COBA GATEWAY',
+              namaOperator: 'Admin KPPN',
+              noWa,
+              kategori: 'TES',
+              jadwal: 'MANUAL',
+              status: 'BERHASIL',
+              responGateway: res.gatewayResponse || 'HTTP 200: {"status":true,"detail":"success! message in queue"}',
+              dedupKey: ''
+            });
+          }
+          renderDashboardView();
+          renderLogsTable();
+          showToast("Pesan uji coba berhasil dikirim ke " + noWa + "!");
+        } else {
+          showToast("Gagal mengirim pesan uji coba: " + (res?.error || "Periksa API Token"));
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // EKSEKUSI PENGIRIMAN ANTREAN HARI INI
+    // =========================================================================
+    function confirmRunBlastNow() {
+      const pendingCount = WA_STATE.queueToday.filter(q => q.statusAntrean === 'MENUNGGU').length;
+      openConfirmModal(
+        'Jalankan Pengecekan & Pengiriman WA Blast Hari Ini',
+        `Sistem akan memindai data RPD terbaru dan mengirimkan notifikasi WhatsApp otomatis kepada ${pendingCount} antrean operator Satker yang memenuhi kategori EWS hari ini (kontak AKTIF & OPT-IN = YA, dengan proteksi anti-duplikasi).\n\nLanjutkan eksekusi sekarang?`,
+        async () => {
+          const btn = document.getElementById('btnRunBlastNow');
+          btn.disabled = true;
+          showToast("Mengeksekusi antrean WA Blast hari ini...");
+          try {
+            const res = await callWaBackend('waRunBlastNow', {});
+            if (res && res.success) {
+              if (res.logs) WA_STATE.logs = res.logs;
+              if (res.queueToday) WA_STATE.queueToday = res.queueToday;
+              else {
+                // Simulasi sukses untuk Preview Canvas
+                WA_STATE.queueToday.forEach(q => {
+                  if (q.statusAntrean === 'MENUNGGU') {
+                    q.statusAntrean = 'SUDAH TERKIRIM';
+                    WA_STATE.logs.unshift({
+                      id: 'LOG_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                      waktuWita: getCurrentWitaString(),
+                      kodeSatker: q.kodeSatker,
+                      namaSatker: q.namaSatker,
+                      namaOperator: q.namaOperator,
+                      noWa: q.noWa,
+                      kategori: q.kategori,
+                      jadwal: q.jadwal,
+                      status: 'BERHASIL',
+                      responGateway: 'HTTP 200: {"status":true,"detail":"success! message in queue"}',
+                      dedupKey: q.dedupKey
+                    });
+                  }
+                });
+              }
+              renderDashboardView();
+              renderLogsTable();
+              showToast(`Eksekusi selesai! Terkirim: ${res.sentCount ?? pendingCount} pesan.`);
+            } else {
+              showToast("Gagal mengeksekusi WA Blast: " + (res?.error || "Error server"));
+            }
+          } finally {
+            btn.disabled = false;
+          }
+        }
+      );
+    }
+
+    // =========================================================================
+    // KONEKTOR API BACKEND (VERCEL FETCH / GAS SCRIPT.RUN / PREVIEW DEMO)
+    // =========================================================================
+    async function callWaBackend(action, payloadObj) {
+      // Jalur 1: Vercel / Custom Domain -> Fetch POST ke GAS Web App URL
+      if (!IS_GAS_ENV && IS_PROD_HOST && GAS_API_URL.startsWith('https://script.google.com/macros/s/')) {
+        try {
+          const res = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action, ...payloadObj })
+          });
+          return await res.json();
+        } catch (err) {
+          showToast("Kendala jaringan ke server Google Apps Script.");
+          return { success: false, error: err.message };
+        }
+      }
+
+      // Jalur 2: Google Apps Script Native Web App
+      if (IS_GAS_ENV) {
+        return new Promise((resolve) => {
+          google.script.run
+            .withSuccessHandler(res => resolve(res))
+            .withFailureHandler(err => resolve({ success: false, error: err.message }))
+            .handleWaBlastAction(action, payloadObj);
+        });
+      }
+
+      // Jalur 3: Mode Preview Canvas (Simulasi Interaktif Penuh)
+      return new Promise(resolve => setTimeout(() => resolve({ success: true }), 350));
+    }
+
+    function buildDemoWaBlastState() {
+      WA_STATE.serverTimeWita = getCurrentWitaString();
+      WA_STATE.gateway = {
+        provider: 'FONNTE',
+        endpointUrl: 'https://api.fonnte.com/send',
+        hasToken: true,
+        maskedToken: '••••PFSf'
+      };
+      WA_STATE.contacts = [
+        { id: 'CT_1', kodeSatker: '008039', namaSatker: 'KEJAKSAAN NEGERI BANGGAI', namaOperator: 'I WAYAN SWECA', noWa: '6285399477334', status: 'AKTIF', optIn: 'YA' },
+        { id: 'CT_2', kodeSatker: '647048', namaSatker: 'POLRESTA BANGGAI', namaOperator: 'ANDI PRATAMA', noWa: '6282187570505', status: 'AKTIF', optIn: 'YA' },
+        { id: 'CT_3', kodeSatker: '413864', namaSatker: 'KANTOR UPBU SYUKURAN AMINUDDIN AMIR', namaOperator: 'SITI RAHMAWATI', noWa: '6281244556677', status: 'AKTIF', optIn: 'YA' },
+        { id: 'CT_4', kodeSatker: '528324', namaSatker: 'KANTOR PELAYANAN PERBENDAHARAAN NEGARA LUWUK', namaOperator: 'BUDI SANTOSO', noWa: '62811405315', status: 'AKTIF', optIn: 'YA' }
+      ];
+      WA_STATE.logs = [
+        { id: 'LOG_1', waktuWita: '2026-12-26 08:01:12 WITA', kodeSatker: '008039', namaSatker: 'KEJAKSAAN NEGERI BANGGAI', namaOperator: 'I WAYAN SWECA', noWa: '6285399477334', kategori: 'OVERSPENDING', jadwal: 'EWS HARIAN', status: 'BERHASIL', responGateway: 'HTTP 200: {"detail":"success! message in queue","status":true}', dedupKey: '2026_12_008039_6285399477334_OVERSPENDING_51-52' },
+        { id: 'LOG_2', waktuWita: '2026-12-26 08:01:28 WITA', kodeSatker: '413864', namaSatker: 'KANTOR UPBU SYUKURAN AMINUDDIN AMIR', namaOperator: 'SITI RAHMAWATI', noWa: '6281244556677', kategori: 'DEVIASI_100JT', jadwal: 'H-5', status: 'GAGAL', responGateway: 'HTTP 500: Timeout connecting to gateway', dedupKey: '2026_12_413864_6281244556677_DEVIASI_100JT_H-5' }
+      ];
+      if (WA_STATE.mokokawaContext.sheet1.length === 0) {
+        WA_STATE.queueToday = [
+          { kodeSatker: '008039', namaSatker: 'KEJAKSAAN NEGERI BANGGAI', namaOperator: 'I WAYAN SWECA', noWa: '6285399477334', kategori: 'OVERSPENDING', jadwal: 'EWS HARIAN', detailRingkas: 'Belanja 51: +Rp165.754.483 (81.49%) | Belanja 52: +Rp16.091.097 (13.53%)', nilaiIkpa: '88.45', statusAntrean: 'SUDAH TERKIRIM', dedupKey: '2026_12_008039_6285399477334_OVERSPENDING_51-52' },
+          { kodeSatker: '647048', namaSatker: 'POLRESTA BANGGAI', namaOperator: 'ANDI PRATAMA', noWa: '6282187570505', kategori: 'OVERSPENDING', jadwal: 'EWS HARIAN', detailRingkas: 'Belanja 51: +Rp170.000.000 (11.72%)', nilaiIkpa: '91.20', statusAntrean: 'MENUNGGU', dedupKey: '2026_12_647048_6282187570505_OVERSPENDING_51' },
+          { kodeSatker: '413864', namaSatker: 'KANTOR UPBU SYUKURAN AMINUDDIN AMIR', namaOperator: 'SITI RAHMAWATI', noWa: '6281244556677', kategori: 'DEVIASI_100JT', jadwal: 'H-5', detailRingkas: 'Belanja 52: Kurang Rp1.400.000.000 | Belanja 53: Kurang Rp580.000.000', nilaiIkpa: '84.10', statusAntrean: 'MENUNGGU', dedupKey: '2026_12_413864_6281244556677_DEVIASI_100JT_H-5' }
+        ];
+      } else {
+        WA_STATE.queueToday = computeLocalQueueFromMokokawaData();
+      }
+    }
+
+    async function loadWaBlastState(showNotif = false) {
+      const icon = document.getElementById('iconRefreshWaBlast');
+      if (icon) icon.classList.add('animate-spin');
+
+      try {
+        let payload = null;
+        if (!IS_GAS_ENV && IS_PROD_HOST && GAS_API_URL.startsWith('https://script.google.com/macros/s/')) {
+          const res = await fetch(`${GAS_API_URL}?action=getWaBlastData&_t=${Date.now()}`, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+          payload = await res.json();
+        } else if (IS_GAS_ENV) {
+          payload = await new Promise((resolve) => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(() => resolve(null)).getWaBlastData();
+          });
+        }
+
+        if (payload && payload.success) {
+          WA_STATE.serverTimeWita = payload.serverTimeWita || getCurrentWitaString();
+          WA_STATE.contacts = payload.contacts || [];
+          WA_STATE.schedule = payload.schedule || WA_STATE.schedule;
+          WA_STATE.templates = { ...DEFAULT_TEMPLATES, ...(payload.templates || {}) };
+          WA_STATE.gateway = payload.gateway || WA_STATE.gateway;
+          WA_STATE.logs = payload.logs || [];
+          WA_STATE.queueToday = payload.queueToday || computeLocalQueueFromMokokawaData();
+          if (showNotif) showToast("Data WA BLAST berhasil disegarkan dari database!");
+        } else {
+          buildDemoWaBlastState();
+          if (showNotif) showToast("Data WA BLAST (Mode Simulasi) disegarkan.");
+        }
+      } catch (err) {
+        buildDemoWaBlastState();
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+        switchWaSubmenu(WA_STATE.activeSubmenu);
+      }
+    }
+
+    // Menerima sinkronisasi konteks MOKOKAWA (satkerList, sheet1, ikpaDeviasi, GAS_API_URL) dari Index.html
+    window.addEventListener('message', function(event) {
+      const msg = event.data;
+      if (msg && msg.type === 'MOKOKAWA_PARENT_CONTEXT') {
+        if (msg.gasApiUrl) GAS_API_URL = msg.gasApiUrl;
+        WA_STATE.mokokawaContext = {
+          currentMonth: msg.currentMonth || WA_STATE.mokokawaContext.currentMonth,
+          logUpdateFormatted: msg.logUpdateFormatted || WA_STATE.mokokawaContext.logUpdateFormatted,
+          satkerList: msg.satkerList || [],
+          sheet1: msg.sheet1 || [],
+          ikpaDeviasi: msg.ikpaDeviasi || []
+        };
+        populateSatkerDropdownKontak();
+        if (!IS_PROD_HOST && WA_STATE.queueToday.length === 0) {
+          WA_STATE.queueToday = computeLocalQueueFromMokokawaData();
+          renderDashboardView();
+        }
+        notifyParentResize();
+      }
+    });
+
+    // Boot Modul WA BLAST
+    window.onload = function() {
+      if (!IS_IN_IFRAME) {
+        document.body.classList.add('standalone-bg');
+      } else {
+        try {
+          window.parent.postMessage({ type: 'MOKOKAWA_WABLAST_READY' }, '*');
+        } catch (e) {}
+      }
+
+      loadWaBlastState(false);
+
+      // ResizeObserver agar iframe di Index.html selalu presisi mengikuti konten
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => notifyParentResize());
+        ro.observe(document.getElementById('waBlastRoot'));
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
