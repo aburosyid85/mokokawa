@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MOKOKAWA 2.1 - Monitoring & Kontrol Penarikan Dana | KPPN Luwuk</title>
+  <title>MOKOKAWA v2.2 - Monitoring & Kontrol Penarikan Dana | KPPN Luwuk</title>
   <!-- Favicon Tab Browser Otomatis (PNG Canvas Generator - Anti Rusak Saat Copy-Paste & Kompatibel Semua Browser) -->
   <link id="dynamicFavicon" rel="icon" type="image/png" />
   <link id="dynamicShortcutIcon" rel="shortcut icon" type="image/png" />
@@ -205,7 +205,7 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="text-2xl font-black tracking-tight">MOKOKAWA <span class="text-amber-300">2.1</span></h1>
+              <h1 class="text-2xl font-black tracking-tight">MOKOKAWA <span class="text-amber-300">2.2</span></h1>
               <span id="loginConnectionBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/30">
                 Database Aktif
               </span>
@@ -289,7 +289,7 @@
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 sm:gap-2 flex-nowrap">
-                <span class="font-extrabold text-sm sm:text-lg tracking-tight text-slate-900 whitespace-nowrap">MOKOKAWA <span class="text-blue-600">2.1</span></span>
+                <span class="font-extrabold text-sm sm:text-lg tracking-tight text-slate-900 whitespace-nowrap">MOKOKAWA <span class="text-blue-600">2.2</span></span>
                 <span id="activeRoleBadge" class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200 whitespace-nowrap shrink-0">
                   LEVEL KPPN
                 </span>
@@ -366,6 +366,9 @@
           </button>
           <button onclick="switchTab('upload_data')" data-tab="upload_data" data-role="KPPN" class="nav-tab shrink-0 lg:shrink lg:min-w-0 lg:flex-1 flex items-center justify-center gap-1 px-2.5 lg:px-2 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition">
             <i data-lucide="upload-cloud" class="w-3.5 h-3.5 shrink-0"></i> <span>UPLOAD DATA</span>
+          </button>
+          <button onclick="switchTab('wa_blast')" data-tab="wa_blast" data-role="KPPN" class="nav-tab shrink-0 lg:shrink lg:min-w-0 lg:flex-1 flex items-center justify-center gap-1 px-2.5 lg:px-2 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i> <span>WA BLAST</span>
           </button>
         </nav>
       </div>
@@ -582,7 +585,7 @@
             <!-- Print Validation Footer Timestamp (HANYA MUNCUL SAAT CETAK PDF/KERTAS) -->
             <div class="print-only-flex pt-2 border-t border-dashed border-slate-300 flex-col sm:flex-row items-start sm:items-center justify-between text-[10px] text-slate-600 gap-1">
               <div>
-                Dokumen Resmi Validasi Pengajuan SPM — Dicetak dari Sistem <strong>MOKOKAWA 2.1 KPPN Luwuk (053)</strong>
+                Dokumen Resmi Validasi Pengajuan SPM — Dicetak dari Sistem <strong>MOKOKAWA v2.2 KPPN Luwuk (053)</strong>
               </div>
               <div>
                 Timestamp Cetak: <strong id="rpdPrintTimestampFooter" class="text-slate-900 font-bold">-</strong>
@@ -1535,16 +1538,31 @@
         </div>
       </section>
 
+      <!-- =====================================================================
+           MENU 11: WA BLAST (Integrasi File Terpisah wablast.html - Khusus Level KPPN)
+           ===================================================================== -->
+      <section id="view_wa_blast" class="tab-view hidden">
+        <div class="w-full rounded-2xl overflow-hidden">
+          <iframe
+            id="iframeWaBlast"
+            title="WA BLAST - Notifikasi WhatsApp Gateway Otomatis"
+            class="w-full border-0 bg-transparent transition-all duration-200"
+            style="min-height: 760px;"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </section>
+
     </main>
 
     <!-- FOOTER -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
       <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
         <div>
-          <strong>MOKOKAWA 2.1 Web App</strong> • KPPN Luwuk (053)
+          <strong>MOKOKAWA v2.2 Web App</strong> • KPPN Luwuk (053)
         </div>
         <div>
-          ©aboo.aisha | v2.1.2 build 181126
+          ©aboo.aisha | v2.2.0 build 261226
         </div>
       </div>
     </footer>
@@ -1590,7 +1608,7 @@ function doGet(e) {
 
   // Fallback jika dibuka langsung dari link Web App Google Apps Script
   return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('MOKOKAWA 2.1 - KPPN Luwuk')
+    .setTitle('MOKOKAWA 2.2 - KPPN Luwuk')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
@@ -2782,7 +2800,7 @@ function prosesSaatFormDiSubmit(e) {
 
     function switchTab(tabId) {
       if (APP_STATE.accessRole === 'SATKER') {
-        const kppnOnlyTabs = ['deviasi_100jt', 'overspending', 'tren_deviasi', 'tren_ikpa', 'relaksasi_ikpa', 'upload_data'];
+        const kppnOnlyTabs = ['deviasi_100jt', 'overspending', 'tren_deviasi', 'tren_ikpa', 'relaksasi_ikpa', 'upload_data', 'wa_blast'];
         if (kppnOnlyTabs.includes(tabId)) {
           showToast("Menu tersebut khusus untuk Level Akses KPPN.");
           tabId = 'deviasi_rpd';
@@ -2824,6 +2842,7 @@ function prosesSaatFormDiSubmit(e) {
       if (tabId === 'master_ikpa') renderMasterIkpaTable();
       if (tabId === 'relaksasi_ikpa') renderRelaksasiIkpaView();
       if (tabId === 'upload_data') renderUploadDataView();
+      if (tabId === 'wa_blast') renderWaBlastView();
     }
 
     function populateLoginScreenChips() {
@@ -3727,15 +3746,51 @@ function prosesSaatFormDiSubmit(e) {
       showToast("Membuka MyIntress... Pastikan Tampermonkey aktif untuk memulai Auto-Sync 2 File.");
     }
 
-    // Listener postMessage otomatis dari Tampermonkey (jika MyIntress dibuka dari tombol aplikasi ini)
+    // =========================================================================
+    // INTEGRASI MODUL TERPISAH WA BLAST (wablast.html) & LISTENER POSTMESSAGE
+    // =========================================================================
+    function getWaBlastFrameSrc() {
+      // Jika dibuka di Google Apps Script Web App, arahkan ke ?page=wablast; jika di Vercel, langsung wablast.html
+      return IS_GAS_DEPLOYED ? `${GAS_WEB_APP_API_URL}?page=wablast` : 'wablast.html';
+    }
+
+    function sendContextToWaBlastFrame() {
+      const iframe = document.getElementById('iframeWaBlast');
+      if (!iframe || !iframe.contentWindow) return;
+      try {
+        iframe.contentWindow.postMessage({
+          type: 'MOKOKAWA_PARENT_CONTEXT',
+          gasApiUrl: GAS_WEB_APP_API_URL,
+          currentMonth: APP_STATE.currentMonth,
+          logUpdateFormatted: APP_STATE.logUpdateFormatted,
+          satkerList: APP_STATE.satkerList,
+          sheet1: APP_STATE.sheet1,
+          ikpaDeviasi: APP_STATE.ikpaDeviasi
+        }, '*');
+      } catch (e) {}
+    }
+
+    function renderWaBlastView() {
+      const iframe = document.getElementById('iframeWaBlast');
+      if (!iframe) return;
+      if (!iframe.getAttribute('src')) {
+        iframe.src = getWaBlastFrameSrc();
+        iframe.onload = () => sendContextToWaBlastFrame();
+      } else {
+        sendContextToWaBlastFrame();
+      }
+    }
+
+    // Listener postMessage terpadu (Tampermonkey Auto-Sync + Modul WA BLAST)
     window.addEventListener("message", function(event) {
       const data = event.data;
-      if (data && data.type === "HAL3DIPA_TAMPERMONKEY_EXCEL") {
+      if (!data) return;
+
+      if (data.type === "HAL3DIPA_TAMPERMONKEY_EXCEL") {
         const badge = document.getElementById('tampermonkeyLiveBadge');
         if (badge) {
           badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Tersinkron (${data.jenis})`;
         }
-        // Jika payload updatedData langsung dikirim dari onload Tampermonkey, terapkan seketika
         if (data.updatedData && data.updatedData.sheet1) {
           APP_STATE.logUpdateRaw = data.updatedData.logUpdate || APP_STATE.logUpdateRaw;
           APP_STATE.sheet1 = data.updatedData.sheet1;
@@ -3746,9 +3801,13 @@ function prosesSaatFormDiSubmit(e) {
           refreshAllViews();
           showToast(`Data ${data.jenis} berhasil diperbarui! (Update: ${APP_STATE.logUpdateFormatted})`);
         } else {
-          // Tarik ulang menggunakan fungsi reloadDatabaseData()
           reloadDatabaseData();
         }
+      } else if (data.type === 'MOKOKAWA_WABLAST_READY') {
+        sendContextToWaBlastFrame();
+      } else if (data.type === 'MOKOKAWA_WABLAST_RESIZE' && data.height) {
+        const iframe = document.getElementById('iframeWaBlast');
+        if (iframe) iframe.style.height = Math.max(760, Number(data.height)) + 'px';
       }
     });
 
@@ -4365,6 +4424,7 @@ function prosesSaatFormDiSubmit(e) {
       renderTrenIkpaKppnView();
       renderMasterRpdTable();
       renderMasterIkpaTable();
+      sendContextToWaBlastFrame();
     }
 
     function initApp(payload) {
